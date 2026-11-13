@@ -1,0 +1,237 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mount, RouterLinkStub } from "@vue/test-utils";
+import TheFooter from "../components/TheFooter.vue";
+import LegalView from "../views/LegalView.vue";
+import MenuView from "../views/MenuView.vue";
+import LocationsView from "../views/LocationsView.vue";
+import ContactSection from "../components/ContactSection.vue";
+import AboutSection from "../components/AboutSection.vue";
+import router from "../router";
+
+const stubs = { RouterLink: RouterLinkStub };
+const leafletMock = globalThis.__leafletMock;
+
+describe("TheFooter", () => {
+  it("verlinkt Impressum und Datenschutz", () => {
+    const wrapper = mount(TheFooter, { global: { stubs } });
+    const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props("to"));
+
+    expect(targets).toContain("/impressum");
+    expect(targets).toContain("/datenschutz");
+  });
+
+  it("verlinkt alle Seiten, auch von Unterseiten aus erreichbar", () => {
+    const wrapper = mount(TheFooter, { global: { stubs } });
+    const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props("to"));
+
+    expect(targets).toEqual(
+      expect.arrayContaining(["/", "/speisekarte", "/standorte", "/#buchen", "/#kontakt"]),
+    );
+    // Reine Anker wie "#buchen" würden auf Unterseiten ins Leere führen.
+    expect(targets.some((t) => t.startsWith("#"))).toBe(false);
+  });
+
+  it("zeigt Copyright mit aktuellem Jahr und Hinweis auf das fiktive Projekt", () => {
+    const wrapper = mount(TheFooter, { global: { stubs } });
+    const text = wrapper.find(".footer-legal").text();
+
+    expect(text).toContain(String(new Date().getFullYear()));
+    expect(text).toContain("Fiktives Restaurant");
+  });
+
+  it("hat beschriftete Navigationen", () => {
+    const wrapper = mount(TheFooter, { global: { stubs } });
+    const labels = wrapper.findAll("nav").map((n) => n.attributes("aria-label"));
+    expect(labels).toEqual(["Footer-Navigation", "Rechtliches"]);
+  });
+});
+
+describe("LegalView", () => {
+  it("zeigt das Impressum", () => {
+    const wrapper = mount(LegalView, { props: { page: "impressum" }, global: { stubs } });
+
+    expect(wrapper.find("h1").text()).toBe("Impressum");
+    expect(wrapper.text()).toContain("§ 5 DDG");
+    expect(wrapper.text()).not.toContain("DSGVO");
+  });
+
+  it("zeigt die Datenschutzerklärung mit den relevanten Abschnitten", () => {
+    const wrapper = mount(LegalView, { props: { page: "datenschutz" }, global: { stubs } });
+    const text = wrapper.text();
+
+    expect(wrapper.find("h1").text()).toBe("Datenschutzerklärung");
+    expect(text).toContain("Tischreservierung");
+    expect(text).toContain("OpenStreetMap");
+    expect(text).toContain("Deine Rechte");
+    expect(text).toContain("lokal eingebunden");
+  });
+
+  it("weist auf beiden Seiten darauf hin, dass die Angaben fiktiv sind", () => {
+    for (const page of ["impressum", "datenschutz"]) {
+      const wrapper = mount(LegalView, { props: { page }, global: { stubs } });
+      expect(wrapper.find(".legal-note").text()).toContain("fiktives Restaurant");
+    }
+  });
+
+  it("verlinkt zurück zur Startseite", () => {
+    const wrapper = mount(LegalView, { props: { page: "impressum" }, global: { stubs } });
+    expect(wrapper.findComponent(RouterLinkStub).props("to")).toBe("/");
+  });
+});
+
+describe("MenuView", () => {
+  it("zeigt zunächst alle Gerichte mit Preis", () => {
+    const wrapper = mount(MenuView);
+    const cards = wrapper.findAll(".dish-card");
+
+    expect(cards.length).toBeGreaterThan(10);
+    for (const card of cards) {
+      expect(card.find(".price").text()).toMatch(/\d+,\d{2}\s*€/);
+      expect(card.find("h2").text()).not.toBe("");
+    }
+  });
+
+  it("filtert nach Kategorie und zeigt „Alle“ wieder vollständig", async () => {
+    const wrapper = mount(MenuView);
+    const total = wrapper.findAll(".dish-card").length;
+    const buttons = wrapper.findAll(".category-nav button");
+    const pasta = buttons.find((b) => b.text() === "Pasta");
+
+    await pasta.trigger("click");
+    const filtered = wrapper.findAll(".dish-card").length;
+    expect(filtered).toBeGreaterThan(0);
+    expect(filtered).toBeLessThan(total);
+    expect(pasta.classes()).toContain("active");
+
+    await buttons.find((b) => b.text() === "Alle").trigger("click");
+    expect(wrapper.findAll(".dish-card")).toHaveLength(total);
+  });
+
+  it("hat zu jeder Kategorie mindestens ein Gericht", async () => {
+    const wrapper = mount(MenuView);
+    const buttons = wrapper.findAll(".category-nav button");
+
+    for (const button of buttons) {
+      await button.trigger("click");
+      expect(wrapper.findAll(".dish-card").length, button.text()).toBeGreaterThan(0);
+    }
+  });
+
+  it("hat keine doppelten Gerichtsnamen", () => {
+    const wrapper = mount(MenuView);
+    const names = wrapper.findAll(".dish-card h2").map((h) => h.text());
+    expect(new Set(names).size).toBe(names.length);
+  });
+});
+
+describe("LocationsView", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("listet alle 16 Landeshauptstädte", () => {
+    const wrapper = mount(LocationsView);
+    const items = wrapper.findAll(".location-list li");
+
+    expect(items).toHaveLength(16);
+    const text = wrapper.find(".location-list").text();
+    for (const city of ["Berlin", "München", "Hamburg", "Stuttgart", "Erfurt"]) {
+      expect(text).toContain(`Hasenfutter ${city}`);
+    }
+  });
+
+  it("setzt für jede Filiale einen Marker auf die Karte", () => {
+    mount(LocationsView);
+    expect(leafletMock.marker.addTo).toHaveBeenCalledTimes(16);
+    expect(leafletMock.marker.bindPopup).toHaveBeenCalledTimes(16);
+  });
+
+  it("zoomt beim Klick auf eine Filiale hin und markiert sie als aktiv", async () => {
+    const wrapper = mount(LocationsView);
+    const hamburg = wrapper.findAll(".location-list button").find((b) => b.text().includes("Hamburg"));
+
+    await hamburg.trigger("click");
+
+    expect(leafletMock.map.flyTo).toHaveBeenCalledWith([53.5511, 9.9937], 12, { duration: 0.8 });
+    expect(leafletMock.marker.openPopup).toHaveBeenCalled();
+    expect(hamburg.element.closest("li").classList.contains("active")).toBe(true);
+  });
+
+  it("räumt die Karte beim Entfernen auf", () => {
+    const wrapper = mount(LocationsView);
+    wrapper.unmount();
+    expect(leafletMock.map.remove).toHaveBeenCalled();
+  });
+});
+
+describe("ContactSection", () => {
+  it("zeigt Adresse, Öffnungszeiten und funktionierende Kontaktlinks", () => {
+    const wrapper = mount(ContactSection);
+    const hrefs = wrapper.findAll(".contact-card a").map((a) => a.attributes("href"));
+
+    expect(hrefs.some((h) => h.startsWith("tel:+"))).toBe(true);
+    expect(hrefs.some((h) => h.startsWith("mailto:"))).toBe(true);
+    expect(wrapper.text()).toContain("Öffnungszeiten");
+    expect(wrapper.text()).toContain("Adresse");
+  });
+
+  it("legt die Karte an und entfernt sie wieder", () => {
+    const wrapper = mount(ContactSection);
+    expect(leafletMock.map.setView).toHaveBeenCalled();
+    wrapper.unmount();
+    expect(leafletMock.map.remove).toHaveBeenCalled();
+  });
+});
+
+describe("AboutSection", () => {
+  it("zeigt den Text zu „Mit Liebe gemacht“ ohne Platzhalter", () => {
+    const wrapper = mount(AboutSection);
+
+    expect(wrapper.find("h2").text()).toBe("Mit Liebe gemacht");
+    expect(wrapper.text()).not.toContain("Platzhaltertext");
+  });
+
+  it("enthält keine Gedankenstriche im Text", () => {
+    const wrapper = mount(AboutSection);
+    expect(wrapper.text()).not.toMatch(/[—–]/);
+  });
+
+  it("gibt jedem Bild einen Alternativtext", () => {
+    const wrapper = mount(AboutSection);
+    for (const img of wrapper.findAll("img")) {
+      expect(img.attributes("alt")).toBeTruthy();
+    }
+  });
+});
+
+describe("Router", () => {
+  it("kennt alle Seiten", () => {
+    const names = router.getRoutes().map((r) => r.name);
+    expect(names).toEqual(
+      expect.arrayContaining(["home", "speisekarte", "standorte", "impressum", "datenschutz"]),
+    );
+  });
+
+  it("löst die Pfade korrekt auf", () => {
+    expect(router.resolve("/").name).toBe("home");
+    expect(router.resolve("/speisekarte").name).toBe("speisekarte");
+    expect(router.resolve("/standorte").name).toBe("standorte");
+  });
+
+  it("gibt den Rechtsseiten die passende Seite als Prop mit", () => {
+    expect(router.resolve("/impressum").matched[0].props.default).toEqual({ page: "impressum" });
+    expect(router.resolve("/datenschutz").matched[0].props.default).toEqual({ page: "datenschutz" });
+  });
+
+  it("scrollt zu Ankern sanft und sonst nach oben", () => {
+    const scroll = router.options.scrollBehavior;
+    expect(scroll({ hash: "#buchen" })).toEqual({ el: "#buchen", behavior: "smooth" });
+    expect(scroll({ hash: "" })).toEqual({ top: 0 });
+  });
+
+  it("scrollt ohne Animation, wenn der Browser weniger Bewegung verlangt", () => {
+    window.matchMedia.mockReturnValueOnce({ matches: true });
+    const result = router.options.scrollBehavior({ hash: "#buchen" });
+    expect(result.behavior).toBe("auto");
+  });
+});

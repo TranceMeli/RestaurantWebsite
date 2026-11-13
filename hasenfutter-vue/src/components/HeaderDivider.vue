@@ -47,6 +47,8 @@ onBeforeUnmount(() => observer?.disconnect());
   height: auto;
   object-fit: contain;
   pointer-events: none;
+  /* Heller Umriss, damit das dunkle Zahnrad auch auf Waldgrün sichtbar bleibt. */
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff);
 }
 
 /* Zahnrad (Original oben) zeigt nach links, Spitze nach innen */

@@ -74,7 +74,8 @@ function closeMenu() {
         class="nav-toggle"
         type="button"
         :aria-expanded="isOpen"
-        aria-label="Menü öffnen"
+        :aria-label="isOpen ? 'Menü schließen' : 'Menü öffnen'"
+        aria-controls="hauptmenue"
         @click="toggleMenu"
       >
         <span></span>
@@ -82,7 +83,7 @@ function closeMenu() {
         <span></span>
       </button>
 
-      <ul class="nav-links" :class="{ 'is-open': isOpen }">
+      <ul id="hauptmenue" class="nav-links" :class="{ 'is-open': isOpen }">
         <li><router-link to="/#willkommen" @click="closeMenu">Willkommen</router-link></li>
         <li><router-link to="/#restaurant" @click="closeMenu">Über das Restaurant</router-link></li>
         <li><router-link to="/speisekarte" @click="closeMenu">Speisekarte</router-link></li>
@@ -153,7 +154,7 @@ function closeMenu() {
 }
 
 .nav-links a:hover {
-  color: var(--color-forest-light);
+  color: var(--color-forest);
 }
 
 .nav-links .nav-button {

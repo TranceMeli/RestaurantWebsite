@@ -103,8 +103,8 @@ onBeforeUnmount(() => {
 .contact-label {
   display: block;
   margin-bottom: 0.5rem;
-  color: var(--color-honey-dark);
-  font-size: 0.78rem;
+  color: var(--color-honey-text);
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;

@@ -224,7 +224,7 @@ const filteredDishes = computed(() => {
 }
 
 .menu-hero .eyebrow {
-  color: var(--color-honey);
+  color: var(--color-honey-on-dark);
 }
 
 .menu-hero h1 {
@@ -329,8 +329,8 @@ const filteredDishes = computed(() => {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   background: var(--color-honey-light);
-  color: var(--color-honey-dark);
-  font-size: 0.68rem;
+  color: var(--color-honey-text);
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -359,8 +359,8 @@ const filteredDishes = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--color-forest-light);
-  font-size: 0.75rem;
+  color: var(--color-forest);
+  font-size: 0.875rem;
   font-weight: 700;
 }
 

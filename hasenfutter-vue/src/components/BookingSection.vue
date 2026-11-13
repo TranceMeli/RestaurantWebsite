@@ -136,61 +136,71 @@ function resetForm() {
       </div>
 
       <form class="booking-form" @submit.prevent="handleSubmit" v-if="!submitted" novalidate>
-        <p v-if="errorMessage" class="form-error form-error-general">{{ errorMessage }}</p>
+        <p v-if="errorMessage" class="form-error form-error-general" role="alert">{{ errorMessage }}</p>
 
         <div class="form-grid">
           <div class="form-group">
-            <label for="name">Name</label>
+            <label for="name">Name <span class="required" aria-hidden="true">*</span></label>
             <input
               type="text"
               id="name"
               v-model="form.name"
               placeholder="Max Mustermann"
               :aria-invalid="!!errors.name"
+              :aria-describedby="errors.name ? 'name-error' : undefined"
+              aria-required="true"
             />
-            <span v-if="errors.name" class="form-error">{{ errors.name }}</span>
+            <span v-if="errors.name" id="name-error" class="form-error" role="alert">{{ errors.name }}</span>
           </div>
 
           <div class="form-group">
-            <label for="email">E-Mail</label>
+            <label for="email">E-Mail <span class="required" aria-hidden="true">*</span></label>
             <input
               type="email"
               id="email"
               v-model="form.email"
               placeholder="max@beispiel.de"
               :aria-invalid="!!errors.email"
+              :aria-describedby="errors.email ? 'email-error' : undefined"
+              aria-required="true"
             />
-            <span v-if="errors.email" class="form-error">{{ errors.email }}</span>
+            <span v-if="errors.email" id="email-error" class="form-error" role="alert">{{ errors.email }}</span>
           </div>
 
           <div class="form-group">
-            <label for="date">Datum</label>
+            <label for="date">Datum <span class="required" aria-hidden="true">*</span></label>
             <input
               type="date"
               id="date"
               v-model="form.date"
               :min="today"
               :aria-invalid="!!errors.date"
+              :aria-describedby="errors.date ? 'date-error' : undefined"
+              aria-required="true"
             />
-            <span v-if="errors.date" class="form-error">{{ errors.date }}</span>
+            <span v-if="errors.date" id="date-error" class="form-error" role="alert">{{ errors.date }}</span>
           </div>
 
           <div class="form-group">
-            <label for="time">Uhrzeit</label>
-            <select id="time" v-model="form.time" :aria-invalid="!!errors.time">
+            <label for="time">Uhrzeit <span class="required" aria-hidden="true">*</span></label>
+            <select id="time" v-model="form.time" :aria-invalid="!!errors.time"
+              :aria-describedby="errors.time ? 'time-error' : undefined"
+              aria-required="true">
               <option value="" disabled>Bitte wählen</option>
               <option v-for="t in timeOptions" :key="t" :value="t">{{ t }}</option>
             </select>
-            <span v-if="errors.time" class="form-error">{{ errors.time }}</span>
+            <span v-if="errors.time" id="time-error" class="form-error" role="alert">{{ errors.time }}</span>
           </div>
 
           <div class="form-group">
-            <label for="guests">Personen</label>
-            <select id="guests" v-model="form.guests" :aria-invalid="!!errors.guests">
+            <label for="guests">Personen <span class="required" aria-hidden="true">*</span></label>
+            <select id="guests" v-model="form.guests" :aria-invalid="!!errors.guests"
+              :aria-describedby="errors.guests ? 'guests-error' : undefined"
+              aria-required="true">
               <option value="" disabled>Bitte wählen</option>
               <option v-for="g in guestOptions" :key="g" :value="g">{{ g }}</option>
             </select>
-            <span v-if="errors.guests" class="form-error">{{ errors.guests }}</span>
+            <span v-if="errors.guests" id="guests-error" class="form-error" role="alert">{{ errors.guests }}</span>
           </div>
 
           <div class="form-group form-group-full">
@@ -203,6 +213,8 @@ function resetForm() {
             ></textarea>
           </div>
         </div>
+
+        <p class="form-hint"><span aria-hidden="true">*</span> Pflichtfeld</p>
 
         <button class="button button-accent" type="submit" :disabled="isSubmitting">
           {{ isSubmitting ? "Wird gesendet …" : "Reservierung anfragen" }}
@@ -284,7 +296,6 @@ function resetForm() {
   width: 100%;
   border: 1px solid hsl(0 0% 100% / 0.18);
   border-radius: var(--radius-sm);
-  outline: none;
   padding: 0.9rem 1rem;
   background: hsl(0 0% 100% / 0.96);
   color: var(--color-ink);
@@ -299,18 +310,31 @@ function resetForm() {
 .form-group select:focus,
 .form-group textarea:focus {
   border-color: var(--color-honey);
-  box-shadow: 0 0 0 3px hsl(35 92% 58% / 0.2);
 }
 
 .form-group input[aria-invalid="true"],
 .form-group select[aria-invalid="true"] {
-  border-color: hsl(0, 75%, 65%);
+  border: 2px solid var(--color-error);
+}
+
+.required {
+  color: var(--color-honey-on-dark);
+}
+
+.form-hint {
+  margin: 0 0 1.25rem;
+  color: hsl(0 0% 100% / 0.85);
+  font-size: 0.875rem;
 }
 
 .form-error {
-  color: hsl(0, 85%, 80%);
-  font-size: 0.82rem;
+  color: var(--color-error-on-dark);
+  font-size: 0.875rem;
   font-weight: 600;
+}
+
+.form-error::before {
+  content: "\26A0\FE0E  ";
 }
 
 .form-error-general {

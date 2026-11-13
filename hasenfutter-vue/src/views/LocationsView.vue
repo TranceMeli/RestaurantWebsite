@@ -121,7 +121,7 @@ function focusLocation(loc) {
 }
 
 .locations-hero .eyebrow {
-  color: var(--color-honey);
+  color: var(--color-honey-on-dark);
 }
 
 .locations-hero h1 {
@@ -194,11 +194,11 @@ function focusLocation(loc) {
 }
 
 .location-state {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-honey-dark);
+  color: var(--color-honey-text);
 }
 
 .location-address {

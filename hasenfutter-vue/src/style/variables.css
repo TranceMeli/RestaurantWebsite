@@ -8,6 +8,11 @@
   --color-honey: hsl(35, 92%, 58%);
   --color-honey-dark: hsl(35, 80%, 47%);
   --color-honey-light: hsl(37, 100%, 91%);
+  /* Honig für Text: auf hellem Grund 4,5:1 (klein), auf dunklem Grund 4,5:1 */
+  --color-honey-text: hsl(35, 85%, 30%);
+  --color-honey-on-dark: hsl(37, 100%, 78%);
+  /* Nur für große Schrift (ab 3:1) auf hellem Grund */
+  --color-honey-accent: hsl(35, 92%, 40%);
 
   /* Leinen & Creme: Flächen */
   --color-cream: hsl(40, 33%, 96%);
@@ -16,12 +21,14 @@
 
   /* Text & Linien */
   --color-ink: hsl(152, 18%, 18%);
-  --color-ink-soft: hsl(152, 10%, 42%);
+  --color-ink-soft: hsl(152, 10%, 36%);
   --color-border: hsl(38, 20%, 84%);
+  --color-error-on-dark: hsl(0, 100%, 92%);
+  --color-error: hsl(0, 70%, 40%);
 
   /* Typografie */
   --font-heading: Lora, "Times New Roman", serif;
-  --font-body: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  --font-body: "Source Sans 3", system-ui, "Segoe UI", Roboto, sans-serif;
 
   /* Layout */
   --container-width: 1180px;

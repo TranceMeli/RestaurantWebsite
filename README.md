@@ -47,6 +47,9 @@ regionalen Lieferanten.
   einmal und zeigt Fehler direkt am jeweiligen Feld an.
 - **Impressum und Datenschutzerklärung** als eigene Seiten, verlinkt im Footer.
   Die Texte sind Platzhalter, die Seite ist ein fiktives Portfolio-Projekt.
+- **Barrierefreiheit**: Kontraste nach WCAG AA, sichtbarer Tastaturfokus, Pflichtfelder
+  mit Fehlermeldungen, die per `aria-describedby` mit den Feldern verknüpft sind,
+  und Rücksicht auf `prefers-reduced-motion`
 - **Datenschutzfreundlich umgesetzt**: Schriftart lokal eingebunden (keine
   Verbindung zu Google Fonts), keine Cookies, kein Tracking.
 - **Eigenes Logo** mit integriertem Schriftzug, zusätzlich als Favicon
@@ -68,6 +71,7 @@ regionalen Lieferanten.
 **Frontend**
 - Vue 3 (Composition API, `<script setup>`)
 - Vite als Build-Tool
+- Vitest und Vue Test Utils für die Frontend-Tests
 - Vue Router für Speisekarte und Standorte als eigene Routen
 - Leaflet für die interaktiven Karten
 - Lora für Überschriften, lokal eingebunden über `@fontsource/lora`
@@ -111,6 +115,7 @@ hasenfutter-vue/
       AboutSection.vue            Über das Restaurant
       BookingSection.vue          Buchen, Formular mit Validierung
       ContactSection.vue          Kontakt mit Karte
+    __tests__/                    Komponenten- und Router-Tests (Vitest)
     views/
       HomeView.vue                Bündelt Hero, About, Booking und Contact
       MenuView.vue                Speisekarte mit Kategorie-Filter
@@ -144,6 +149,12 @@ npm run dev
 ```
 
 Läuft standardmäßig unter `http://localhost:5173`.
+
+Tests (Vitest, Vue Test Utils):
+
+```bash
+npm test
+```
 
 ### Backend
 
@@ -210,5 +221,5 @@ Alle Farben liegen als HSL-Custom-Properties in `src/style/variables.css`:
 ## Typografie
 
 - Überschriften: Lora (lokal eingebunden), Fallback Georgia
-- Fließtext: Gill Sans, Fallback Calibri und Trebuchet MS
-- Die Root-Schriftgröße skaliert fluide zwischen 16px und 19px
+- Fließtext: Source Sans 3 (lokal eingebunden), Fallback Systemschrift
+- Die Root-Schriftgröße skaliert fluide zwischen 16px und 19px, die kleinste Schrift ist 14px

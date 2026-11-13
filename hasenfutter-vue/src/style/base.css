@@ -1,8 +1,4 @@
 
-body {
-  font-family: 'Lora', serif;
-}
-
 *,
 *::before,
 *::after {
@@ -43,6 +39,36 @@ button {
   cursor: pointer;
 }
 
+/* Gut sichtbarer Tastaturfokus: dunkler Ring plus heller Rand, damit er auf
+   hellem und dunklem Grund funktioniert. */
+:focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px hsl(0 0% 100% / 0.9);
+}
+
+/* Leaflet-Quellenangabe: Standardfarbe hat zu wenig Kontrast. */
+.leaflet-container .leaflet-control-attribution a {
+  color: hsl(200, 85%, 26%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .button:hover {
+    transform: none;
+  }
+}
+
 .container {
   width: min(calc(100% - 2rem), var(--container-width));
   margin-inline: auto;
@@ -74,15 +100,15 @@ button {
 
 .eyebrow {
   margin: 0 0 0.5rem;
-  color: var(--color-honey-dark);
-  font-size: 0.8rem;
+  color: var(--color-honey-text);
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .section-heading-light .eyebrow {
-  color: var(--color-honey);
+  color: var(--color-honey-on-dark);
 }
 
 h1,
@@ -106,7 +132,7 @@ h1 {
 }
 
 h1 span {
-  color: var(--color-honey);
+  color: var(--color-honey-accent);
 }
 
 h2 {
@@ -175,7 +201,7 @@ h3 {
 }
 
 .button-accent:hover {
-  background: var(--color-honey-dark);
+  background: var(--color-honey-text);
   color: white;
 }
 
