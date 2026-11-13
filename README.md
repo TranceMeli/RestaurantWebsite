@@ -29,6 +29,8 @@ regionalen Lieferanten.
 | **Speisekarte** mit Kategorie-Filter | **Standorte** mit interaktiver Karte |
 | ![Footer](docs/screenshots/footer.png) | ![Mobil](docs/screenshots/mobil.png) |
 | **Footer** mit Impressum und Datenschutz | **Mobile Ansicht** mit Hamburger-Menü |
+| ![Datenschutz](docs/screenshots/datenschutz.png) | |
+| **Datenschutzerklärung** | |
 
 ## Features
 
@@ -137,6 +139,18 @@ hasenfutter-backend/              Separates Django-Projekt
     migrations/
     tests.py                      API-Tests
 ```
+
+## Tests
+
+| Bereich | Werkzeug | Anzahl | Befehl |
+|---|---|---|---|
+| Frontend | Vitest, Vue Test Utils | 46 | `npm test` im Ordner `hasenfutter-vue` |
+| Backend | Django-Testrunner | 3 | `python manage.py test` im Ordner `hasenfutter-backend` |
+
+Die Frontend-Tests decken Formular und Validierung, Header, Footer, Rechtsseiten,
+Speisekarte, Standorte, Kontakt und Router ab. Karten (Leaflet) sind dabei durch
+Attrappen ersetzt. Details mit `npx vitest run --reporter=verbose` und
+`python manage.py test -v 2`.
 
 ## Setup
 
