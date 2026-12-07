@@ -23,22 +23,33 @@ regionalen Lieferanten.
 |---|---|
 | ![Startseite](docs/screenshots/startseite.png) | ![Über das Restaurant](docs/screenshots/ueber-das-restaurant.png) |
 | **Startseite** mit großem Header | **Über das Restaurant**, Header geschrumpft, Möhren im Seitenrand |
+| ![Schnellreservierung](docs/screenshots/schnellreservierung.png) | ![Küche](docs/screenshots/kueche.png) |
+| **Schnellreservierung** im Hero: Personen, Datum und Uhrzeit | **Aus unserer Küche** mit Köchin, Lieferanten und Auszeichnungen |
 | ![Reservierung](docs/screenshots/reservierung.png) | ![Kontakt](docs/screenshots/kontakt.png) |
-| **Reservierungsformular** | **Kontakt** mit Karte |
+| **Reservierungsformular**, Werte aus der Schnellreservierung übernommen | **Kontakt** mit Karte |
 | ![Speisekarte](docs/screenshots/speisekarte.png) | ![Standorte](docs/screenshots/standorte.png) |
-| **Speisekarte** mit Kategorie-Filter | **Standorte** mit interaktiver Karte |
+| **Speisekarte** mit Kategorie- und Tag-Filter | **Standorte** mit interaktiver Karte |
 | ![Footer](docs/screenshots/footer.png) | ![Mobil](docs/screenshots/mobil.png) |
-| **Footer** mit Impressum und Datenschutz | **Mobile Ansicht** mit Hamburger-Menü |
+| **Footer** mit Impressum und Datenschutz | **Mobile Ansicht** mit Reservieren-Button und fester Leiste unten |
 | ![Datenschutz](docs/screenshots/datenschutz.png) | |
 | **Datenschutzerklärung** | |
 
 ## Features
 
 - **Startseite** mit Hero-Bereich, Abschnitt "Über das Restaurant" (inklusive
-  drei Bildkarten zu Küche, Ambiente und besonderen Momenten),
-  Reservierungsformular und Kontaktbereich
+  drei Bildkarten zu Küche, Ambiente und besonderen Momenten), Abschnitt
+  "Aus unserer Küche", Reservierungsformular und Kontaktbereich
+- **Schnellreservierung im Hero**: Personen, Datum und Uhrzeit direkt auf der
+  Startseite wählen. Die Werte werden ins Reservierungsformular übernommen.
+  Dazu der Hinweis auf Bestätigung per E-Mail und kostenlose Stornierung.
+- **Mobil immer erreichbar**: sichtbarer "Reservieren"-Button im Header und
+  eine feste Leiste unten mit "Tisch reservieren" und "Anrufen"
+- **Aus unserer Küche**: Zitat der Küchenchefin, regionale Lieferanten und
+  Auszeichnungen (alles fiktive Platzhalter)
 - **Speisekarte** als eigene Seite mit Kategorie-Filter (Schnitzel & Steak,
-  Deutsche Klassiker, Pasta, Vegetarische Klassiker, Fisch & Meer)
+  Deutsche Klassiker, Pasta, Vegetarische Klassiker, Fisch & Meer), zusätzlichem
+  Filter nach "Beliebt" und "Klassiker", rechtsbündigen Preisen und einem
+  Reservierungs-Aufruf am Ende
 - **Standorte-Seite** mit interaktiver Karte (Leaflet und OpenStreetMap) und
   Filialen in allen 16 deutschen Landeshauptstädten
 - **Kontaktbereich** mit Adresse, Telefon, E-Mail, Öffnungszeiten und
@@ -54,7 +65,10 @@ regionalen Lieferanten.
   und Rücksicht auf `prefers-reduced-motion`
 - **Datenschutzfreundlich umgesetzt**: Schriftart lokal eingebunden (keine
   Verbindung zu Google Fonts), keine Cookies, kein Tracking.
-- **Eigenes Logo** mit integriertem Schriftzug, zusätzlich als Favicon
+- **Eigenes Logo**: Möhren-"H" mit fettem Fredoka-Schriftzug (als Vektorpfad,
+  damit keine Webfont nötig ist), zusätzlich als Favicon. Der Slogan
+  „Freude am Mümmeln“ steht als Zitat in Playfair Display Kursiv rechts im
+  Header.
 - **Dekorative Elemente** im Möhren-Stil: zwei Möhren, die beim Scrollen im
   Seitenrand direkt unter dem Header mitlaufen (ohne den Text zu überdecken),
   sowie ein durchgehender Randstreifen links und rechts
@@ -77,6 +91,7 @@ regionalen Lieferanten.
 - Vue Router für Speisekarte und Standorte als eigene Routen
 - Leaflet für die interaktiven Karten
 - Lora für Überschriften, lokal eingebunden über `@fontsource/lora`
+- Playfair Display Kursiv für den Slogan, lokal über `@fontsource/playfair-display`
 
 **Backend**
 - Django und Django REST Framework für die Reservierungs-API
@@ -98,6 +113,7 @@ hasenfutter-vue/
     logo.svg                      Logo als Favicon
   src/
     main.js                       Einstiegspunkt, Router und Schriften
+    bookingDraft.js               Gemeinsame Werte von Schnellreservierung und Formular
     App.vue                       Header, Trenner, router-view, Footer, Randstreifen
     router/
       index.js                    Routen: / , /speisekarte , /standorte ,
@@ -106,20 +122,23 @@ hasenfutter-vue/
       variables.css               Farbpalette und Design-Tokens (HSL)
       base.css                    Reset, fluide Schriftgröße, Typografie, Buttons
     assets/
-      logo.svg                    Logo mit Schriftzug
+      logo.svg                    Logo mit Slogan im Bild (Original)
+      logo-ohne-slogan.svg        Logo im Header, Slogan ist dort HTML-Text
       carrot-divider.svg          Möhre für den Header-Trenner
       images/                     Fotos für Hero, Restaurant und Bildkarten
     components/
       TheHeader.vue               Logo (schrumpft beim Scrollen), Navigation, mobiles Menü
       HeaderDivider.vue           Zwei Möhren, die im Seitenrand mitlaufen
       TheFooter.vue               Links, Copyright, Impressum und Datenschutz
-      HeroSection.vue             Willkommen
+      HeroSection.vue             Willkommen mit Schnellreservierung
       AboutSection.vue            Über das Restaurant
+      KitchenSection.vue          Aus unserer Küche
+      StickyBookBar.vue           Feste Leiste "Reservieren / Anrufen" (mobil)
       BookingSection.vue          Buchen, Formular mit Validierung
       ContactSection.vue          Kontakt mit Karte
     __tests__/                    Komponenten- und Router-Tests (Vitest)
     views/
-      HomeView.vue                Bündelt Hero, About, Booking und Contact
+      HomeView.vue                Bündelt Hero, About, Küche, Booking und Contact
       MenuView.vue                Speisekarte mit Kategorie-Filter
       LocationsView.vue           Standorte-Karte und Filialliste
       LegalView.vue               Impressum und Datenschutzerklärung
@@ -144,7 +163,7 @@ hasenfutter-backend/              Separates Django-Projekt
 
 | Bereich | Werkzeug | Anzahl | Befehl |
 |---|---|---|---|
-| Frontend | Vitest, Vue Test Utils | 46 | `npm test` im Ordner `hasenfutter-vue` |
+| Frontend | Vitest, Vue Test Utils | 49 | `npm test` im Ordner `hasenfutter-vue` |
 | Backend | Django-Testrunner | 3 | `python manage.py test` im Ordner `hasenfutter-backend` |
 
 Die Frontend-Tests decken Formular und Validierung, Header, Footer, Rechtsseiten,

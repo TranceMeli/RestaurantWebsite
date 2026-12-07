@@ -2,6 +2,8 @@
 import { ref, computed } from "vue";
 
 const activeCategory = ref("Alle");
+const activeTag = ref("");
+const tagFilters = ["Beliebt", "Klassiker"];
 
 const categories = [
   "Alle",
@@ -147,13 +149,18 @@ const dishes = [
   },
 ];
 
-const filteredDishes = computed(() => {
-  if (activeCategory.value === "Alle") {
-    return dishes;
-  }
+const filteredDishes = computed(() =>
+  dishes.filter((dish) => {
+    const categoryOk = activeCategory.value === "Alle" || dish.category === activeCategory.value;
+    // "Klassiker" schließt "Hausklassiker" mit ein.
+    const tagOk = !activeTag.value || (dish.tag ?? "").includes(activeTag.value);
+    return categoryOk && tagOk;
+  }),
+);
 
-  return dishes.filter((dish) => dish.category === activeCategory.value);
-});
+function toggleTag(tag) {
+  activeTag.value = activeTag.value === tag ? "" : tag;
+}
 </script>
 
 <template>
@@ -175,7 +182,24 @@ const filteredDishes = computed(() => {
       </button>
     </nav>
 
+    <div class="tag-filter" role="group" aria-label="Gerichte filtern">
+      <span class="tag-filter-label">Nur zeigen:</span>
+      <button
+        v-for="tag in tagFilters"
+        :key="tag"
+        type="button"
+        :class="{ active: activeTag === tag }"
+        :aria-pressed="activeTag === tag"
+        @click="toggleTag(tag)"
+      >
+        {{ tag }}
+      </button>
+    </div>
+
     <section class="menu-content">
+      <p v-if="!filteredDishes.length" class="menu-empty" role="status">
+        Keine Gerichte für diese Auswahl. Probier eine andere Kategorie.
+      </p>
       <div class="menu-grid">
         <article v-for="dish in filteredDishes" :key="dish.name" class="dish-card">
           <div class="dish-header">
@@ -196,6 +220,12 @@ const filteredDishes = computed(() => {
           </div>
         </article>
       </div>
+    </section>
+
+    <section class="menu-cta">
+      <h2>Hunger bekommen?</h2>
+      <p>Sichere dir deinen Tisch, bevor die besten Plätze weg sind.</p>
+      <router-link class="button button-primary" to="/#buchen">Tisch reservieren</router-link>
     </section>
 
     <section class="menu-note">
@@ -281,6 +311,66 @@ const filteredDishes = computed(() => {
   color: var(--color-white);
 }
 
+.tag-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--color-white);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tag-filter-label {
+  color: var(--color-ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tag-filter button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-honey-text);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-honey-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.tag-filter button.active {
+  background: var(--color-honey-text);
+  color: var(--color-white);
+}
+
+.menu-empty {
+  text-align: center;
+  color: var(--color-ink-soft);
+}
+
+.menu-cta {
+  max-width: 760px;
+  margin: 0 auto 2rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: var(--color-forest);
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+}
+
+.menu-cta h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-heading);
+}
+
+.menu-cta .button {
+  background: var(--color-honey);
+  color: var(--color-forest-dark);
+}
+
+.menu-cta p {
+  margin: 0 0 1.2rem;
+}
+
 /* Gerichte */
 
 .menu-content {
@@ -338,6 +428,7 @@ const filteredDishes = computed(() => {
 
 .price {
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
   color: var(--color-forest);
   font-size: 1.05rem;
   font-weight: 800;

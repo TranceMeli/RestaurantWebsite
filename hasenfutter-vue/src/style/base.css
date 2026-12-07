@@ -210,3 +210,9 @@ h3 {
     font-size: 2.8rem;
   }
 }
+/* Platz für die feste Reservierungsleiste auf kleinen Bildschirmen */
+@media (max-width: 900px) {
+  body {
+    padding-bottom: 4.5rem;
+  }
+}

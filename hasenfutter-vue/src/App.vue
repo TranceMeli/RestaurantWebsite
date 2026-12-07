@@ -2,6 +2,7 @@
 import TheHeader from "./components/TheHeader.vue";
 import HeaderDivider from "./components/HeaderDivider.vue";
 import TheFooter from "./components/TheFooter.vue";
+import StickyBookBar from "./components/StickyBookBar.vue";
 </script>
 
 <template>
@@ -14,6 +15,7 @@ import TheFooter from "./components/TheFooter.vue";
     <router-view />
   </main>
   <TheFooter />
+  <StickyBookBar />
 </template>
 
 <style scoped>

@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import logo from "../assets/logo.svg";
+import logo from "../assets/logo-ohne-slogan.svg";
 
 const isOpen = ref(false);
 
@@ -70,6 +70,8 @@ function closeMenu() {
         <img :src="logo" alt="Hasenfutter" class="brand-logo" />
       </router-link>
 
+      <router-link class="header-cta" to="/#buchen" @click="closeMenu">Reservieren</router-link>
+
       <button
         class="nav-toggle"
         type="button"
@@ -83,6 +85,8 @@ function closeMenu() {
         <span></span>
       </button>
 
+      <div class="header-right">
+      <p class="brand-slogan">„Freude am Mümmeln“</p>
       <ul id="hauptmenue" class="nav-links" :class="{ 'is-open': isOpen }">
         <li><router-link to="/#willkommen" @click="closeMenu">Willkommen</router-link></li>
         <li><router-link to="/#restaurant" @click="closeMenu">Über das Restaurant</router-link></li>
@@ -91,6 +95,7 @@ function closeMenu() {
         <li><router-link class="nav-button" to="/#buchen" @click="closeMenu">Buchen</router-link></li>
         <li><router-link to="/#kontakt" @click="closeMenu">Kontakt</router-link></li>
       </ul>
+      </div>
     </nav>
   </header>
   </div>
@@ -118,10 +123,45 @@ function closeMenu() {
   padding-block: 0.5rem;
 }
 
+.header-cta {
+  display: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-honey);
+  color: var(--color-forest-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.brand-slogan {
+  margin: 0;
+  font-family: "Playfair Display", var(--font-heading);
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--color-honey-text);
+  transition: font-size 0.25s ease;
+}
+
+.site-header.is-scrolled .brand-slogan {
+  font-size: 1.15rem;
 }
 
 .brand-logo {
@@ -197,9 +237,25 @@ function closeMenu() {
     height: 38px;
   }
 
+  .header-right {
+    display: contents;
+  }
+
+  .brand-slogan,
+  .site-header.is-scrolled .brand-slogan {
+    order: 5;
+    flex-basis: 100%;
+    margin-top: -0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .header-cta {
+    display: inline-block;
+    margin-left: auto;
+  }
+
   .nav-toggle {
     display: block;
-    margin-left: auto;
   }
 
   .nav-links {

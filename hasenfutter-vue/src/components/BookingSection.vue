@@ -1,8 +1,6 @@
 <script setup>
-import { reactive, ref } from "vue";
-
-const timeOptions = ["17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
-const guestOptions = ["1 Person", "2 Personen", "3 Personen", "4 Personen", "5 Personen", "6+ Personen"];
+import { reactive, ref, watch } from "vue";
+import { bookingDraft, guestOptions, localToday, timeOptions } from "../bookingDraft.js";
 
 const form = reactive({
   name: "",
@@ -27,16 +25,17 @@ const errorMessage = ref("");
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
-// Heutiges Datum in lokaler Zeit als YYYY-MM-DD (toISOString wäre UTC und
-// abends schon der nächste Tag), fürs <input min="..."> und die Validierung.
-function localToday() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 const today = ref(localToday());
+
+// Werte aus der Schnellreservierung im Hero übernehmen.
+watch(
+  () => bookingDraft.applied,
+  () => {
+    form.guests = bookingDraft.guests;
+    form.date = bookingDraft.date;
+    form.time = bookingDraft.time;
+  },
+);
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

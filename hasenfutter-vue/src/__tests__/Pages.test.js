@@ -235,3 +235,34 @@ describe("Router", () => {
     expect(result.behavior).toBe("auto");
   });
 });
+
+import { mount as mountFresh } from "@vue/test-utils";
+import HeroSection from "../components/HeroSection.vue";
+import StickyBookBar from "../components/StickyBookBar.vue";
+import KitchenSection from "../components/KitchenSection.vue";
+import { bookingDraft } from "../bookingDraft.js";
+
+const routerStub = { "router-link": { template: "<a><slot /></a>" } };
+
+describe("Schnellreservierung, Sticky-Leiste und Küche", () => {
+  it("Hero hat beschriftete Felder für Personen, Datum und Uhrzeit", () => {
+    const wrapper = mountFresh(HeroSection, { global: { stubs: routerStub, mocks: { $router: {} } } });
+    for (const id of ["quick-guests", "quick-date", "quick-time"]) {
+      expect(wrapper.find(`#${id}`).exists()).toBe(true);
+      expect(wrapper.find(`label[for="${id}"]`).exists()).toBe(true);
+    }
+    expect(bookingDraft.guests).toBe("2 Personen");
+  });
+
+  it("Sticky-Leiste bietet Reservieren und Anrufen", () => {
+    const wrapper = mountFresh(StickyBookBar, { global: { stubs: routerStub } });
+    expect(wrapper.text()).toContain("Tisch reservieren");
+    expect(wrapper.find('a[href^="tel:"]').exists()).toBe(true);
+  });
+
+  it("Küchenabschnitt zeigt Lieferanten und Auszeichnungen", () => {
+    const wrapper = mountFresh(KitchenSection, { global: { stubs: routerStub } });
+    expect(wrapper.findAll(".partners li")).toHaveLength(3);
+    expect(wrapper.find(".awards").exists()).toBe(true);
+  });
+});
