@@ -43,3 +43,4 @@ vi.mock("leaflet", () => ({
     Icon: { Default: { prototype: {}, mergeOptions: vi.fn() } },
   },
 }));
+window.scrollTo = vi.fn();

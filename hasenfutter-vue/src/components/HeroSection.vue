@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import heroRestaurant from "../assets/images/hero-restaurant.jpg";
+import heroRestaurant from "../assets/images/hero-restaurant.webp";
 import { bookingDraft, guestOptions, localToday, timeOptions } from "../bookingDraft.js";
 
 const router = useRouter();
@@ -72,9 +72,13 @@ function showTables() {
 
 .hero-content {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 5rem;
+  gap: 3rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
 }
 
 .hero-text {
@@ -142,10 +146,10 @@ function showTables() {
   gap: 0.9rem;
 }
 
+/* Querformat (3:2), das Foto selbst ist ein Landschaftsbild. */
 .hero-image {
-  align-self: stretch;
-  display: flex;
-  min-height: 320px;
+  width: 100%;
+  aspect-ratio: 3 / 2;
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -153,9 +157,7 @@ function showTables() {
 
 .hero-image img {
   width: 100%;
-  height: auto;
-  min-height: 320px;
-  flex: 1;
+  height: 100%;
   object-fit: cover;
   display: block;
 }

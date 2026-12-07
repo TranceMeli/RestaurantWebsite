@@ -1,5 +1,5 @@
 <script setup>
-import kuecheImage from "../assets/images/feature-kueche.jpg";
+import kuecheImage from "../assets/images/feature-kueche.webp";
 
 // Fiktive Platzhalter für das Portfolio-Projekt.
 const partners = [

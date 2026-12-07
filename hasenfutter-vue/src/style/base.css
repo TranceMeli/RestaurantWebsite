@@ -74,6 +74,14 @@ button {
   margin-inline: auto;
 }
 
+/* Der Randstreifen (60px) liegt über der Seite, der Inhalt darf nicht darunter
+   verschwinden. Auf dem Handy ist der Streifen nur 8px breit. */
+@media (min-width: 481px) {
+  .container {
+    width: min(calc(100% - 152px), var(--container-width));
+  }
+}
+
 /* Seitenrand für die mitlaufenden Möhren freihalten. */
 @media (min-width: 1101px) {
   main .container {

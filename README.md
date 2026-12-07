@@ -22,11 +22,15 @@ regionalen Lieferanten.
 | | |
 |---|---|
 | ![Startseite](docs/screenshots/startseite.png) | ![Über das Restaurant](docs/screenshots/ueber-das-restaurant.png) |
-| **Startseite** mit großem Header | **Über das Restaurant**, Header geschrumpft, Möhren im Seitenrand |
+| **Startseite** | **Über das Restaurant**, Möhren im Seitenrand |
 | ![Schnellreservierung](docs/screenshots/schnellreservierung.png) | ![Küche](docs/screenshots/kueche.png) |
 | **Schnellreservierung** im Hero: Personen, Datum und Uhrzeit | **Aus unserer Küche** mit Köchin, Lieferanten und Auszeichnungen |
-| ![Reservierung](docs/screenshots/reservierung.png) | ![Kontakt](docs/screenshots/kontakt.png) |
-| **Reservierungsformular**, Werte aus der Schnellreservierung übernommen | **Kontakt** mit Karte |
+| ![Buchung Schritt 1](docs/screenshots/buchung-schritt1.png) | ![Buchung Schritt 2](docs/screenshots/buchung-schritt2.png) |
+| **Buchung, Schritt 1**: Uhrzeit wählen, volle Zeiten gesperrt | **Buchung, Schritt 2**: Name, Telefon, E-Mail und Wünsche |
+| ![Buchung Schritt 3](docs/screenshots/buchung-schritt3.png) | ![Stornierung](docs/screenshots/stornierung.png) |
+| **Buchung, Schritt 3**: Bestätigung mit Kalender-Download | **Stornierung** per Link aus der E-Mail |
+| ![Kontakt](docs/screenshots/kontakt.png) | ![Mobile Buchung](docs/screenshots/mobil-buchung.png) |
+| **Kontakt** mit Karte | **Buchung mobil** mit fester Leiste unten |
 | ![Speisekarte](docs/screenshots/speisekarte.png) | ![Standorte](docs/screenshots/standorte.png) |
 | **Speisekarte** mit Kategorie- und Tag-Filter | **Standorte** mit interaktiver Karte |
 | ![Footer](docs/screenshots/footer.png) | ![Mobil](docs/screenshots/mobil.png) |
@@ -39,8 +43,10 @@ regionalen Lieferanten.
 - **Startseite** mit Hero-Bereich, Abschnitt "Über das Restaurant" (inklusive
   drei Bildkarten zu Küche, Ambiente und besonderen Momenten), Abschnitt
   "Aus unserer Küche", Reservierungsformular und Kontaktbereich
+- **Info-Streifen** direkt unter dem Hero: Öffnungszeiten von heute (Montag
+  Ruhetag), Adresse, Telefon
 - **Schnellreservierung im Hero**: Personen, Datum und Uhrzeit direkt auf der
-  Startseite wählen. Die Werte werden ins Reservierungsformular übernommen.
+  Startseite wählen. Die Werte werden in den Buchungsflow übernommen.
   Dazu der Hinweis auf Bestätigung per E-Mail und kostenlose Stornierung.
 - **Mobil immer erreichbar**: sichtbarer "Reservieren"-Button im Header und
   eine feste Leiste unten mit "Tisch reservieren" und "Anrufen"
@@ -54,15 +60,29 @@ regionalen Lieferanten.
   Filialen in allen 16 deutschen Landeshauptstädten
 - **Kontaktbereich** mit Adresse, Telefon, E-Mail, Öffnungszeiten und
   eingebetteter Karte
-- **Reservierungsformular** mit Client-seitiger Validierung (Pflichtfelder,
-  E-Mail-Format, kein Datum in der Vergangenheit) und Anbindung an ein
-  Django-Backend. Das Backend prüft Datum, Uhrzeit und Personenzahl noch
-  einmal und zeigt Fehler direkt am jeweiligen Feld an.
+- **Buchungsflow in drei Schritten** ohne Seitenwechsel:
+  1. Personen, Datum und Uhrzeit. Die freien Zeiten kommen in Echtzeit vom
+     Backend, volle Zeiten sind gesperrt, knappe zeigen "(2 frei)".
+  2. Name, Telefon, E-Mail, Wünsche (Allergie, Geburtstag, Kinderstuhl, ruhiger
+     Tisch) und Freitext, dazu Opt-in für die Erinnerung am Vortag.
+  3. Bestätigung mit "Zum Kalender hinzufügen" (.ics-Datei, im Browser erzeugt)
+     und Link zum Stornieren.
+  Validierung im Frontend und noch einmal im Backend, Fehler erscheinen am
+  jeweiligen Feld. Fällt die Verfügbarkeitsabfrage aus, bleiben alle Zeiten
+  wählbar und das Backend entscheidet.
+- **Bestätigung, Erinnerung, Storno**: Bis 5 Personen wird sofort bestätigt,
+  ab 6 Personen ist es eine Anfrage, die das Restaurant im Admin-Bereich
+  bestätigt. Das Backend schickt eine E-Mail mit Details und Storno-Link, am
+  Vortag eine Erinnerung (Befehl `send_reminders`). Per Storno-Link lassen sich
+  Reservierungen ohne Login absagen, die Plätze werden wieder frei.
 - **Impressum und Datenschutzerklärung** als eigene Seiten, verlinkt im Footer.
   Die Texte sind Platzhalter, die Seite ist ein fiktives Portfolio-Projekt.
 - **Barrierefreiheit**: Kontraste nach WCAG AA, sichtbarer Tastaturfokus, Pflichtfelder
   mit Fehlermeldungen, die per `aria-describedby` mit den Feldern verknüpft sind,
-  und Rücksicht auf `prefers-reduced-motion`
+  Uhrzeiten und Wünsche als echte Radio- und Checkboxen im Chip-Look, Fokus
+  springt beim Schrittwechsel zur Überschrift, Rücksicht auf `prefers-reduced-motion`
+- **SEO und Performance**: strukturierte Daten (Schema.org `Restaurant` mit
+  Öffnungszeiten), Bilder als WebP und mit Lazy Loading
 - **Datenschutzfreundlich umgesetzt**: Schriftart lokal eingebunden (keine
   Verbindung zu Google Fonts), keine Cookies, kein Tracking.
 - **Eigenes Logo**: Möhren-"H" mit fettem Fredoka-Schriftzug (als Vektorpfad,
@@ -72,8 +92,6 @@ regionalen Lieferanten.
 - **Dekorative Elemente** im Möhren-Stil: zwei Möhren, die beim Scrollen im
   Seitenrand direkt unter dem Header mitlaufen (ohne den Text zu überdecken),
   sowie ein durchgehender Randstreifen links und rechts
-- **Schrumpfender Header**: Das große Logo wird beim Scrollen kleiner, damit
-  mehr Platz für den Inhalt bleibt
 - **Eigenes Farbsystem** auf HSL-Basis, zentral in CSS-Custom-Properties
   gepflegt
 - **Fluide Schriftgröße**, die mit der Bildschirmbreite mitwächst
@@ -113,11 +131,13 @@ hasenfutter-vue/
     logo.svg                      Logo als Favicon
   src/
     main.js                       Einstiegspunkt, Router und Schriften
-    bookingDraft.js               Gemeinsame Werte von Schnellreservierung und Formular
+    bookingDraft.js               Gemeinsame Werte von Schnellreservierung und Buchungsflow
+    ics.js                        Kalenderdatei (.ics) für die Bestätigung
+    restaurant.js                 Stammdaten und Öffnungszeiten (Platzhalter)
     App.vue                       Header, Trenner, router-view, Footer, Randstreifen
     router/
       index.js                    Routen: / , /speisekarte , /standorte ,
-                                  /impressum , /datenschutz
+                                  /stornieren/:token , /impressum , /datenschutz
     style/
       variables.css               Farbpalette und Design-Tokens (HSL)
       base.css                    Reset, fluide Schriftgröße, Typografie, Buttons
@@ -127,14 +147,15 @@ hasenfutter-vue/
       carrot-divider.svg          Möhre für den Header-Trenner
       images/                     Fotos für Hero, Restaurant und Bildkarten
     components/
-      TheHeader.vue               Logo (schrumpft beim Scrollen), Navigation, mobiles Menü
+      TheHeader.vue               Logo, Slogan, Navigation, mobiles Menü
       HeaderDivider.vue           Zwei Möhren, die im Seitenrand mitlaufen
       TheFooter.vue               Links, Copyright, Impressum und Datenschutz
       HeroSection.vue             Willkommen mit Schnellreservierung
+      InfoStrip.vue               Öffnungszeiten, Adresse, Telefon
       AboutSection.vue            Über das Restaurant
       KitchenSection.vue          Aus unserer Küche
       StickyBookBar.vue           Feste Leiste "Reservieren / Anrufen" (mobil)
-      BookingSection.vue          Buchen, Formular mit Validierung
+      BookingSection.vue          Buchungsflow in drei Schritten
       ContactSection.vue          Kontakt mit Karte
     __tests__/                    Komponenten- und Router-Tests (Vitest)
     views/
@@ -142,6 +163,7 @@ hasenfutter-vue/
       MenuView.vue                Speisekarte mit Kategorie-Filter
       LocationsView.vue           Standorte-Karte und Filialliste
       LegalView.vue               Impressum und Datenschutzerklärung
+      CancelView.vue              Stornierung per Link aus der E-Mail
 
 hasenfutter-backend/              Separates Django-Projekt
   .env.example                    SECRET_KEY, DEBUG, ALLOWED_HOSTS, CORS_ALLOWED_ORIGINS
@@ -150,11 +172,15 @@ hasenfutter-backend/              Separates Django-Projekt
     settings.py
     urls.py
   reservations/
-    models.py
-    serializers.py                Validierung (Datum, Uhrzeit, Personenzahl)
+    models.py                     Reservierung mit Status, Telefon, Wünschen, Token
+    serializers.py                Validierung (Datum, Uhrzeit, Telefon, Kapazität)
+    availability.py               Plätze pro Uhrzeit
+    emails.py                     Bestätigung und Erinnerung
     views.py
     urls.py
-    admin.py
+    admin.py                      Anfragen bestätigen per Admin-Aktion
+    management/commands/
+      send_reminders.py           Erinnerungen für morgen versenden
     migrations/
     tests.py                      API-Tests
 ```
@@ -163,11 +189,13 @@ hasenfutter-backend/              Separates Django-Projekt
 
 | Bereich | Werkzeug | Anzahl | Befehl |
 |---|---|---|---|
-| Frontend | Vitest, Vue Test Utils | 49 | `npm test` im Ordner `hasenfutter-vue` |
-| Backend | Django-Testrunner | 3 | `python manage.py test` im Ordner `hasenfutter-backend` |
+| Frontend | Vitest, Vue Test Utils | 61 | `npm test` im Ordner `hasenfutter-vue` |
+| Backend | Django-Testrunner | 18 | `python manage.py test` im Ordner `hasenfutter-backend` |
 
-Die Frontend-Tests decken Formular und Validierung, Header, Footer, Rechtsseiten,
-Speisekarte, Standorte, Kontakt und Router ab. Karten (Leaflet) sind dabei durch
+Die Frontend-Tests decken den Buchungsflow (alle drei Schritte, Verfügbarkeit,
+Fehlerfälle, Kalenderdatei), Header, Footer, Rechtsseiten, Speisekarte,
+Standorte, Kontakt, Stornierung und Router ab. Die Backend-Tests prüfen
+Validierung, Verfügbarkeit, Statuslogik, Storno, E-Mails und Erinnerungen. Karten (Leaflet) sind dabei durch
 Attrappen ersetzt. Details mit `npx vitest run --reporter=verbose` und
 `python manage.py test -v 2`.
 
@@ -212,25 +240,42 @@ Tests: `python manage.py test`. Die API-URL im Frontend lässt sich über
 
 Für die Reservierungsfunktion müssen Frontend und Backend gleichzeitig laufen.
 
+E-Mails landen in der Entwicklung in der Konsole des Backends
+(`EMAIL_BACKEND` in `.env` anpassen für echten Versand). Die Erinnerungen
+verschickt `python manage.py send_reminders`, täglich per Cron oder
+Aufgabenplanung ausführen.
+
 ### API
 
-`POST /api/reservierungen/` legt eine Reservierung an.
+| Methode und Pfad | Zweck |
+|---|---|
+| `GET /api/verfuegbarkeit/?date=2026-12-24&guests=2 Personen` | Zeitfenster mit `available` und `free` |
+| `POST /api/reservierungen/` | Reservierung anlegen |
+| `GET /api/reservierungen/<token>/` | Reservierung per geheimem Token lesen |
+| `POST /api/reservierungen/<token>/stornieren/` | Reservierung stornieren |
+
+Beispiel für `POST /api/reservierungen/`:
 
 ```json
 {
   "name": "Max Mustermann",
   "email": "max@beispiel.de",
+  "phone": "+49 721 123456",
   "date": "2026-12-24",
   "time": "19:00",
   "guests": "2 Personen",
-  "message": ""
+  "wishes": ["Geburtstag"],
+  "message": "",
+  "reminder_opt_in": true
 }
 ```
 
-Antwort `201` mit dem gespeicherten Datensatz, bei ungültigen Angaben `400` mit
-Fehlermeldungen pro Feld. Erlaubte Uhrzeiten sind 17:30 bis 20:30 im
-30-Minuten-Takt, Daten in der Vergangenheit werden abgelehnt. Anfragen pro
-Anonym-Nutzer sind auf 30 pro Stunde begrenzt.
+Antwort `201` mit dem gespeicherten Datensatz (inklusive `status` und `token`), bei
+ungültigen Angaben `400` mit Fehlermeldungen pro Feld. Erlaubte Uhrzeiten sind
+17:30 bis 20:30 im 30-Minuten-Takt, Daten in der Vergangenheit und volle
+Zeitfenster werden abgelehnt (pro Zeitfenster 24 Plätze). Bis 5 Personen ist der
+Status `bestaetigt`, ab 6 Personen `angefragt`. Anfragen pro Anonym-Nutzer sind
+auf 30 pro Stunde begrenzt.
 
 ## Farbpalette
 

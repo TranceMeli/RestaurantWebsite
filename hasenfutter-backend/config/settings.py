@@ -127,3 +127,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# E-Mail: in der Entwicklung landen Mails in der Konsole.
+EMAIL_BACKEND = config(
+    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Hasenfutter <reservierung@hasenfutter.example>")
+FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:5173")
+RESTAURANT_ADDRESS = config("RESTAURANT_ADDRESS", default="Musterstraße 123, 12345 Musterstadt")

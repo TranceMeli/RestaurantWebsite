@@ -1,8 +1,8 @@
 <script setup>
-import restaurantInterior from "../assets/images/restaurant-interior.jpg";
-import kuecheImage from "../assets/images/feature-kueche.jpg";
-import ambienteImage from "../assets/images/feature-ambiente.jpg";
-import momenteImage from "../assets/images/feature-momente.jpg";
+import restaurantInterior from "../assets/images/restaurant-interior.webp";
+import kuecheImage from "../assets/images/feature-kueche.webp";
+import ambienteImage from "../assets/images/feature-ambiente.webp";
+import momenteImage from "../assets/images/feature-momente.webp";
 
 const features = [
   {
@@ -38,7 +38,7 @@ const features = [
 
       <div class="about-grid">
         <div class="about-image">
-          <img :src="restaurantInterior" alt="Gastraum im Hasenfutter mit Backsteinwänden und gedeckten Tischen" />
+          <img :src="restaurantInterior" loading="lazy" decoding="async" alt="Gastraum im Hasenfutter mit Backsteinwänden und gedeckten Tischen" />
         </div>
 
         <div class="about-content">
@@ -62,7 +62,7 @@ const features = [
       <div class="feature-list">
         <div class="feature-card" v-for="feature in features" :key="feature.title">
           <div class="feature-image">
-            <img :src="feature.image" :alt="feature.title" />
+            <img :src="feature.image" :alt="feature.title" loading="lazy" decoding="async" />
           </div>
           <h4>{{ feature.title }}</h4>
           <p>{{ feature.text }}</p>

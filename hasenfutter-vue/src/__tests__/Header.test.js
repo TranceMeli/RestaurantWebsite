@@ -1,22 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount, RouterLinkStub } from "@vue/test-utils";
 import { nextTick } from "vue";
 import TheHeader from "../components/TheHeader.vue";
 import HeaderDivider from "../components/HeaderDivider.vue";
 
-function setScroll(y) {
-  Object.defineProperty(window, "scrollY", { value: y, configurable: true });
-  window.dispatchEvent(new Event("scroll"));
-  return nextTick();
-}
-
 function mountHeader() {
   return mount(TheHeader, { global: { stubs: { RouterLink: RouterLinkStub } } });
 }
-
-afterEach(() => {
-  Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
-});
 
 describe("TheHeader", () => {
   it("enthält alle Hauptlinks", () => {
@@ -66,45 +56,12 @@ describe("TheHeader", () => {
     expect(wrapper.find("#hauptmenue").classes()).not.toContain("is-open");
   });
 
-  it("schrumpft beim Scrollen und wird oben wieder groß", async () => {
-    const wrapper = mountHeader();
-    const header = wrapper.find(".site-header");
-    expect(header.classes()).not.toContain("is-scrolled");
-
-    await setScroll(100);
-    expect(header.classes()).toContain("is-scrolled");
-
-    await setScroll(300);
-    expect(header.classes()).toContain("is-scrolled");
-
-    await setScroll(0);
-    expect(header.classes()).not.toContain("is-scrolled");
-  });
-
-  it("flackert an der Schwelle nicht (zwei Schwellenwerte)", async () => {
-    const wrapper = mountHeader();
-    const header = wrapper.find(".site-header");
-
-    await setScroll(30);
-    expect(header.classes()).not.toContain("is-scrolled");
-
-    await setScroll(50);
-    expect(header.classes()).toContain("is-scrolled");
-
-    await setScroll(20);
-    expect(header.classes()).toContain("is-scrolled");
-
-    await setScroll(5);
-    expect(header.classes()).not.toContain("is-scrolled");
-  });
-
   it("entfernt seine Listener beim Entfernen der Komponente", async () => {
     const remove = vi.spyOn(window, "removeEventListener");
     const wrapper = mountHeader();
     wrapper.unmount();
 
     const events = remove.mock.calls.map(([name]) => name);
-    expect(events).toContain("scroll");
     expect(events).toContain("resize");
     remove.mockRestore();
   });

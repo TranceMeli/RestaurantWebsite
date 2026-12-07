@@ -9,6 +9,33 @@
       content="Hasenfutter, Restaurant mit gemütlicher Atmosphäre und frischer Küche."
     />
     <title>Hasenfutter | Freude am Mümmeln</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Hasenfutter",
+        "description": "Fiktives veganes Restaurant mit Hausmannskost und Tischreservierung (Portfolio-Projekt).",
+        "servesCuisine": ["Vegan", "Deutsch"],
+        "priceRange": "€€",
+        "telephone": "+49 123 4567890",
+        "acceptsReservations": true,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Musterstraße 123",
+          "postalCode": "12345",
+          "addressLocality": "Musterstadt",
+          "addressCountry": "DE"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "17:00",
+            "closes": "23:00"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

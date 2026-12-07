@@ -4,52 +4,27 @@ import logo from "../assets/logo-ohne-slogan.svg";
 
 const isOpen = ref(false);
 
-// Der Header ist fixiert und schrumpft beim Scrollen. Ein Platzhalter in
-// voller Höhe hält den Platz frei, damit der Inhalt dabei nicht springt.
+// Der Header ist fixiert. Ein Platzhalter in seiner Höhe hält den Platz frei,
+// damit der Inhalt nicht darunter verschwindet.
 const headerEl = ref(null);
-const isScrolled = ref(false);
-const fullHeight = ref(0);
-
-// Gemessen wird nur im aufgeklappten Zustand und nicht mittendrin in der
-// Animation. Die Pause entspricht der Dauer der Logo-Transition.
-let animating = false;
-let animationTimer;
+const headerHeight = ref(0);
 let observer;
 
 function measure() {
-  if (!isScrolled.value && !animating && headerEl.value) {
-    fullHeight.value = headerEl.value.offsetHeight;
+  if (headerEl.value) {
+    headerHeight.value = headerEl.value.offsetHeight;
   }
-}
-
-function onScroll() {
-  // Zwei Schwellen, damit der Zustand an der Grenze nicht flackert.
-  const shouldShrink = isScrolled.value ? window.scrollY >= 10 : window.scrollY > 40;
-  if (shouldShrink === isScrolled.value) {
-    return;
-  }
-  isScrolled.value = shouldShrink;
-  animating = true;
-  clearTimeout(animationTimer);
-  animationTimer = setTimeout(() => {
-    animating = false;
-    measure();
-  }, 300);
 }
 
 onMounted(() => {
   measure();
-  onScroll();
   observer = new ResizeObserver(measure);
   observer.observe(headerEl.value);
-  window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", measure);
 });
 
 onBeforeUnmount(() => {
   observer?.disconnect();
-  clearTimeout(animationTimer);
-  window.removeEventListener("scroll", onScroll);
   window.removeEventListener("resize", measure);
 });
 
@@ -63,12 +38,14 @@ function closeMenu() {
 </script>
 
 <template>
-  <div class="header-slot" :style="{ height: fullHeight ? fullHeight + 'px' : undefined }">
-  <header ref="headerEl" class="site-header" :class="{ 'is-scrolled': isScrolled }">
+  <div class="header-slot" :style="{ height: headerHeight ? headerHeight + 'px' : undefined }">
+  <header ref="headerEl" class="site-header">
     <nav class="navbar container" aria-label="Hauptnavigation">
       <router-link class="brand" to="/" aria-label="Hasenfutter Startseite" @click="closeMenu">
         <img :src="logo" alt="Hasenfutter" class="brand-logo" />
       </router-link>
+
+      <p class="brand-slogan">„Freude am Mümmeln“</p>
 
       <router-link class="header-cta" to="/#buchen" @click="closeMenu">Reservieren</router-link>
 
@@ -85,17 +62,14 @@ function closeMenu() {
         <span></span>
       </button>
 
-      <div class="header-right">
-      <p class="brand-slogan">„Freude am Mümmeln“</p>
       <ul id="hauptmenue" class="nav-links" :class="{ 'is-open': isOpen }">
         <li><router-link to="/#willkommen" @click="closeMenu">Willkommen</router-link></li>
-        <li><router-link to="/#restaurant" @click="closeMenu">Über das Restaurant</router-link></li>
+        <li><router-link to="/#restaurant" @click="closeMenu">Über uns</router-link></li>
         <li><router-link to="/speisekarte" @click="closeMenu">Speisekarte</router-link></li>
         <li><router-link to="/standorte" @click="closeMenu">Standorte</router-link></li>
         <li><router-link class="nav-button" to="/#buchen" @click="closeMenu">Buchen</router-link></li>
         <li><router-link to="/#kontakt" @click="closeMenu">Kontakt</router-link></li>
       </ul>
-      </div>
     </nav>
   </header>
   </div>
@@ -116,7 +90,7 @@ function closeMenu() {
 .navbar {
   min-height: 92px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-start;
   gap: 1rem 2rem;
@@ -140,45 +114,30 @@ function closeMenu() {
   flex-shrink: 0;
 }
 
-.header-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.6rem;
-  margin-left: auto;
-}
-
 .brand-slogan {
   margin: 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--color-honey);
   font-family: "Playfair Display", var(--font-heading);
-  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  font-size: 1.1rem;
   font-style: italic;
   font-weight: 500;
   letter-spacing: 0.01em;
   line-height: 1.2;
   color: var(--color-honey-text);
-  transition: font-size 0.25s ease;
-}
-
-.site-header.is-scrolled .brand-slogan {
-  font-size: 1.15rem;
+  white-space: nowrap;
 }
 
 .brand-logo {
-  height: 200px;
+  height: 76px;
   width: auto;
-  transition: height 0.25s ease;
-}
-
-.site-header.is-scrolled .brand-logo {
-  height: 72px;
 }
 
 .nav-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.75rem clamp(0.75rem, 2vw, 1.6rem);
+  gap: 0.75rem clamp(0.6rem, 1.4vw, 1.4rem);
   list-style: none;
   margin: 0 0 0 auto;
   padding: 0;
@@ -227,26 +186,40 @@ function closeMenu() {
   background: var(--color-ink);
 }
 
-@media (max-width: 720px) {
+/* Etwas schmaler: Der Slogan rutscht unter das Logo, die Navigation bleibt
+   in einer Zeile. */
+@media (min-width: 961px) and (max-width: 1199px) {
   .navbar {
-    min-height: 76px;
+    flex-wrap: wrap;
   }
 
-  .brand-logo,
-  .site-header.is-scrolled .brand-logo {
-    height: 38px;
-  }
-
-  .header-right {
-    display: contents;
-  }
-
-  .brand-slogan,
-  .site-header.is-scrolled .brand-slogan {
+  .brand-slogan {
     order: 5;
     flex-basis: 100%;
-    margin-top: -0.4rem;
-    font-size: 0.85rem;
+    margin-top: -0.5rem;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Tablet und Handy: Hamburger-Menü, Reservieren-Button immer sichtbar. */
+@media (max-width: 960px) {
+  .navbar {
+    min-height: 76px;
+    flex-wrap: wrap;
+  }
+
+  .brand-logo {
+    height: 52px;
+  }
+
+  .brand-slogan {
+    order: 5;
+    flex-basis: 100%;
+    margin-top: -0.5rem;
+    padding-left: 0;
+    border-left: 0;
+    font-size: 0.95rem;
   }
 
   .header-cta {
@@ -260,8 +233,8 @@ function closeMenu() {
 
   .nav-links {
     position: absolute;
-    inset: 68px 1rem auto 1rem;
-    margin: 0;
+    inset: 100% 1rem auto 1rem;
+    margin: 0.5rem 0 0;
     display: none;
     flex-direction: column;
     align-items: stretch;
@@ -284,6 +257,17 @@ function closeMenu() {
 
   .nav-links .nav-button {
     text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .brand-logo {
+    height: 38px;
+  }
+
+  .brand-slogan {
+    margin-top: -0.4rem;
+    font-size: 0.85rem;
   }
 }
 </style>

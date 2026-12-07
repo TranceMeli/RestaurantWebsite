@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mount, RouterLinkStub } from "@vue/test-utils";
+import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import TheFooter from "../components/TheFooter.vue";
 import LegalView from "../views/LegalView.vue";
 import MenuView from "../views/MenuView.vue";
@@ -264,5 +264,43 @@ describe("Schnellreservierung, Sticky-Leiste und Küche", () => {
     const wrapper = mountFresh(KitchenSection, { global: { stubs: routerStub } });
     expect(wrapper.findAll(".partners li")).toHaveLength(3);
     expect(wrapper.find(".awards").exists()).toBe(true);
+  });
+});
+
+import InfoStrip from "../components/InfoStrip.vue";
+import CancelView from "../views/CancelView.vue";
+import { todayHours } from "../restaurant.js";
+
+describe("Info-Streifen und Stornierung", () => {
+  it("zeigt Montag als Ruhetag und sonst die Öffnungszeiten", () => {
+    expect(todayHours(new Date(2026, 11, 7)).open).toBe(false); // Montag
+    expect(todayHours(new Date(2026, 11, 8)).text).toContain("17:00 bis 23:00");
+  });
+
+  it("Info-Streifen zeigt Adresse und klickbare Telefonnummer", () => {
+    const wrapper = mountFresh(InfoStrip);
+    expect(wrapper.text()).toContain("Musterstraße 123");
+    expect(wrapper.find('a[href^="tel:"]').exists()).toBe(true);
+  });
+
+  it("Stornierungsseite lädt die Reservierung und storniert nach Bestätigung", async () => {
+    const reservation = { name: "Max", guests: "2 Personen", date: "2999-12-24", time: "19:00", status: "bestaetigt" };
+    const fetchMock = vi.fn(async (url, options) => {
+      if (options?.method === "POST") {
+        return { ok: true, status: 200, json: async () => ({ ...reservation, status: "storniert" }) };
+      }
+      return { ok: true, status: 200, json: async () => reservation };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await router.push("/stornieren/abc");
+    await router.isReady();
+    const wrapper = mountFresh(CancelView, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(wrapper.text()).toContain("2 Personen am 24.12.2999 um 19:00 Uhr");
+
+    await wrapper.find("button").trigger("click");
+    await flushPromises();
+    expect(wrapper.text()).toContain("Deine Reservierung ist storniert");
+    vi.unstubAllGlobals();
   });
 });
