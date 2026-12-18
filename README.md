@@ -287,22 +287,26 @@ auf 30 pro Stunde begrenzt.
 
 ## Farbpalette
 
-Alle Farben liegen als HSL-Custom-Properties in `src/style/variables.css`:
+Alle Farben liegen als HSL-Custom-Properties in `src/style/variables.css`. Die
+Farbfelder sind kleine SVG-Dateien in `docs/colors/`.
 
-| Rolle | Variable | Wert |
-|---|---|---|
-| Primär (Waldgrün) | `--color-forest` | `hsl(152, 62%, 25%)` |
-| Primär dunkel | `--color-forest-dark` | `hsl(152, 65%, 18%)` |
-| Primär hell | `--color-forest-light` | `hsl(152, 42%, 42%)` |
-| Akzent (Honiggold) | `--color-honey` | `hsl(35, 92%, 58%)` |
-| Akzent dunkel | `--color-honey-dark` | `hsl(35, 80%, 47%)` |
-| Akzent hell | `--color-honey-light` | `hsl(37, 100%, 91%)` |
-| Hintergrund (Creme) | `--color-cream` | `hsl(40, 33%, 96%)` |
-| Fläche (Weiß) | `--color-white` | `hsl(0, 0%, 100%)` |
-| Fläche warm (Leinen) | `--color-linen` | `hsl(39, 38%, 92%)` |
-| Text (Tinte) | `--color-ink` | `hsl(152, 18%, 18%)` |
-| Text sanft | `--color-ink-soft` | `hsl(152, 10%, 42%)` |
-| Linien und Rahmen | `--color-border` | `hsl(38, 20%, 84%)` |
+| Farbe | Rolle | Variable | HSL | Hex |
+|:---:|---|---|---|---|
+| ![Primär (Waldgrün)](docs/colors/forest.svg) | Primär (Waldgrün) | `--color-forest` | `hsl(152, 62%, 25%)` | `#186742` |
+| ![Primär dunkel](docs/colors/forest-dark.svg) | Primär dunkel | `--color-forest-dark` | `hsl(152, 65%, 18%)` | `#104C30` |
+| ![Primär hell](docs/colors/forest-light.svg) | Primär hell | `--color-forest-light` | `hsl(152, 42%, 42%)` | `#3E986E` |
+| ![Akzent (Honiggold, Markengelb)](docs/colors/honey.svg) | Akzent (Honiggold, Markengelb) | `--color-honey` | `hsl(35, 92%, 58%)` | `#F6A431` |
+| ![Akzent dunkel](docs/colors/honey-dark.svg) | Akzent dunkel | `--color-honey-dark` | `hsl(35, 80%, 47%)` | `#D88818` |
+| ![Akzent hell](docs/colors/honey-light.svg) | Akzent hell | `--color-honey-light` | `hsl(37, 100%, 91%)` | `#FFEDD1` |
+| ![Honig für Text](docs/colors/honey-text.svg) | Honig für Text | `--color-honey-text` | `hsl(35, 85%, 30%)` | `#8E570B` |
+| ![Honig auf dunklem Grund](docs/colors/honey-on-dark.svg) | Honig auf dunklem Grund | `--color-honey-on-dark` | `hsl(37, 100%, 78%)` | `#FFD48F` |
+| ![Hintergrund (Creme)](docs/colors/cream.svg) | Hintergrund (Creme) | `--color-cream` | `hsl(40, 33%, 96%)` | `#F8F6F1` |
+| ![Fläche (Weiß)](docs/colors/white.svg) | Fläche (Weiß) | `--color-white` | `hsl(0, 0%, 100%)` | `#FFFFFF` |
+| ![Fläche warm (Leinen)](docs/colors/linen.svg) | Fläche warm (Leinen) | `--color-linen` | `hsl(39, 38%, 92%)` | `#F2EDE3` |
+| ![Text (Tinte)](docs/colors/ink.svg) | Text (Tinte) | `--color-ink` | `hsl(152, 18%, 18%)` | `#26362E` |
+| ![Text sanft](docs/colors/ink-soft.svg) | Text sanft | `--color-ink-soft` | `hsl(152, 10%, 36%)` | `#53655C` |
+| ![Linien und Rahmen](docs/colors/border.svg) | Linien und Rahmen | `--color-border` | `hsl(38, 20%, 84%)` | `#DED8CE` |
+| ![Fehler](docs/colors/error.svg) | Fehler | `--color-error` | `hsl(0, 70%, 40%)` | `#AD1F1F` |
 
 ## Typografie
 

@@ -151,49 +151,54 @@ h3 {
   padding: 1rem;
 }
 
+/* Button-Stil nach uiverse.io (felipesntr/strange-bobcat-47): Fläche und Rand
+   in derselben Farbe, weiche Ecken (0.9em), beim Hover dunkler. Farben aus
+   der Hasenfutter-Palette. */
 .button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   min-height: 50px;
-  padding: 0.85rem 1.35rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
-  transition:
-    transform var(--transition),
-    background-color var(--transition),
-    border-color var(--transition);
-}
-
-.button:hover {
-  transform: translateY(-2px);
+  padding: 0.8em 1.2em 0.8em 1em;
+  border: 2px solid transparent;
+  border-radius: 0.9em;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all ease-in-out 0.2s;
 }
 
 .button-primary {
+  border-color: var(--color-forest);
   background: var(--color-forest);
   color: white;
 }
 
 .button-primary:hover {
+  border-color: var(--color-forest-dark);
   background: var(--color-forest-dark);
+  color: white;
 }
 
 .button-secondary {
-  border-color: var(--color-border);
-  background: hsl(0 0% 100% / 0.65);
+  border-color: var(--color-forest);
+  background: transparent;
+  color: var(--color-forest);
 }
 
 .button-secondary:hover {
-  background: var(--color-white);
+  background: var(--color-forest);
+  color: white;
 }
 
 .button-accent {
+  border-color: var(--color-honey);
   background: var(--color-honey);
   color: var(--color-forest-dark);
 }
 
 .button-accent:hover {
+  border-color: var(--color-honey-text);
   background: var(--color-honey-text);
   color: white;
 }

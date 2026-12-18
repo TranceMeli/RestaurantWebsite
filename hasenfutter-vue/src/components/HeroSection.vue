@@ -18,7 +18,7 @@ const today = todayHours();
         <p class="eyebrow">Vegane Hausmannskost</p>
         <h1>Gutes Essen. <span>Gute Gesellschaft.</span></h1>
         <p class="hero-description">
-          Klassiker wie bei Oma, frisch gekocht und rein pflanzlich. In 16 Städten.
+          Klassiker wie bei Oma, frisch gekocht und rein pflanzlich.<br />In 16 Städten.
         </p>
         <div class="hero-actions">
           <router-link class="button button-primary" to="/#buchen">Tisch reservieren</router-link>

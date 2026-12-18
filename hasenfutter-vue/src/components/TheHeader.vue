@@ -74,7 +74,7 @@ function closeMenu() {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1100;
   background: var(--color-cream);
   border-bottom: 1px solid var(--color-border);
 }
@@ -125,16 +125,18 @@ function closeMenu() {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 1.2rem;
-  border-radius: var(--radius-sm);
+  padding: 0 1.2em 0 1em;
+  border: 2px solid var(--color-forest);
+  border-radius: 0.9em;
   background: var(--color-forest);
   color: white;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
-  transition: background var(--transition);
+  transition: all ease-in-out 0.2s;
 }
 
 .header-cta:hover {
+  border-color: var(--color-forest-dark);
   background: var(--color-forest-dark);
   color: white;
 }
