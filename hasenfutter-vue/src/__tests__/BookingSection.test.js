@@ -42,7 +42,8 @@ describe("BookingSection (Buchungsflow)", () => {
   const mountFlow = () => mount(BookingSection, { global: { stubs: routerStub } });
   const posts = () => fetchMock.mock.calls.filter(([, options]) => options?.method === "POST");
 
-  async function fillStep1(wrapper, { guests = "2 Personen", date = FUTURE, time = "19:00" } = {}) {
+  async function fillStep1(wrapper, { location = "stuttgart", guests = "2 Personen", date = FUTURE, time = "19:00" } = {}) {
+    await wrapper.find("#location").setValue(location);
     await wrapper.find("#guests").setValue(guests);
     await wrapper.find("#date").setValue(date);
     await flushPromises();
@@ -73,11 +74,12 @@ describe("BookingSection (Buchungsflow)", () => {
     expect(wrapper.find("#name").exists()).toBe(false);
   });
 
-  it("verlangt in Schritt 1 Personen, Datum und Uhrzeit", async () => {
+  it("verlangt in Schritt 1 Standort, Personen, Datum und Uhrzeit", async () => {
     const wrapper = mountFlow();
     await wrapper.find("form").trigger("submit");
 
     expect(wrapper.findAll(".form-error").map((e) => e.text())).toEqual([
+      "Bitte wähle einen Standort.",
       "Bitte wähle die Personenanzahl.",
       "Bitte wähle ein Datum.",
       "Bitte wähle eine Uhrzeit.",
@@ -97,6 +99,7 @@ describe("BookingSection (Buchungsflow)", () => {
 
   it("markiert Pflichtfelder mit aria-required", async () => {
     const wrapper = mountFlow();
+    expect(wrapper.find("#location").attributes("aria-required")).toBe("true");
     expect(wrapper.find("#guests").attributes("aria-required")).toBe("true");
     expect(wrapper.find("#date").attributes("aria-required")).toBe("true");
 
@@ -211,6 +214,7 @@ describe("BookingSection (Buchungsflow)", () => {
     expect(url).toMatch(/\/api\/reservierungen\/$/);
     expect(options.headers["Content-Type"]).toBe("application/json");
     expect(JSON.parse(options.body)).toEqual({
+      location: "stuttgart",
       guests: "2 Personen",
       date: FUTURE,
       time: "19:00",

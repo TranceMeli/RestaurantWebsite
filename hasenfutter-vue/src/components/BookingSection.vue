@@ -2,14 +2,16 @@
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { bookingDraft, guestOptions, localToday, timeOptions } from "../bookingDraft.js";
 import { downloadIcs } from "../ics.js";
+import { locationBySlug, locations } from "../restaurant.js";
 
-const RESTAURANT_ADDRESS = "Musterstraße 123, 12345 Musterstadt";
 const wishOptions = ["Allergie", "Geburtstag", "Kinderstuhl", "Ruhiger Tisch"];
 
 const steps = ["Termin", "Deine Daten", "Fertig"];
+const locationLabel = computed(() => (form.location ? locationBySlug(form.location).city : ""));
 const step = ref(1);
 
 const form = reactive({
+  location: bookingDraft.location,
   guests: "",
   date: "",
   time: "",
@@ -22,6 +24,7 @@ const form = reactive({
 });
 
 const errors = reactive({
+  location: "",
   guests: "",
   date: "",
   time: "",
@@ -53,7 +56,7 @@ const timeChoices = computed(() => {
 });
 
 async function loadSlots() {
-  if (!form.date || !form.guests || form.date < today.value) {
+  if (!form.location || !form.date || !form.guests || form.date < today.value) {
     slots.value = [];
     return;
   }
@@ -61,7 +64,7 @@ async function loadSlots() {
   slotsLoading.value = true;
   slotsFailed.value = false;
   try {
-    const query = new URLSearchParams({ date: form.date, guests: form.guests });
+    const query = new URLSearchParams({ date: form.date, guests: form.guests, location: form.location });
     const response = await fetch(`${API_URL}/api/verfuegbarkeit/?${query}`);
     if (!response.ok) {
       throw new Error("Verfügbarkeit nicht abrufbar");
@@ -87,7 +90,7 @@ async function loadSlots() {
   }
 }
 
-watch(() => [form.date, form.guests], loadSlots);
+watch(() => [form.location, form.date, form.guests], loadSlots);
 
 // Werte aus der Schnellreservierung im Hero übernehmen.
 watch(
@@ -97,6 +100,7 @@ watch(
       return;
     }
     step.value = 1;
+    form.location = bookingDraft.location;
     form.guests = bookingDraft.guests;
     form.date = bookingDraft.date;
     form.time = bookingDraft.time;
@@ -109,6 +113,7 @@ const phonePattern = /^\+?[0-9][0-9 ()/-]{5,24}$/;
 const needsReview = computed(() => form.guests === "6+ Personen");
 
 function validateStep1() {
+  errors.location = form.location ? "" : "Bitte wähle einen Standort.";
   errors.guests = form.guests ? "" : "Bitte wähle die Personenanzahl.";
   if (!form.date) {
     errors.date = "Bitte wähle ein Datum.";
@@ -118,7 +123,7 @@ function validateStep1() {
     errors.date = "";
   }
   errors.time = form.time ? "" : "Bitte wähle eine Uhrzeit.";
-  return !errors.guests && !errors.date && !errors.time;
+  return !errors.location && !errors.guests && !errors.date && !errors.time;
 }
 
 function validateStep2() {
@@ -191,7 +196,7 @@ async function handleSubmit() {
       }
       if (hasFieldError) {
         // Ist der Termin das Problem, geht es zurück zu Schritt 1.
-        if (errors.date || errors.time || errors.guests) {
+        if (errors.location || errors.date || errors.time || errors.guests) {
           await loadSlots();
           await goTo(1);
         }
@@ -217,7 +222,7 @@ function addToCalendar() {
     date: form.date,
     time: form.time,
     guests: form.guests,
-    address: RESTAURANT_ADDRESS,
+    address: `Hasenfutter ${locationBySlug(form.location).city}, ${locationBySlug(form.location).address}`,
     token: result.value?.token,
   });
 }
@@ -225,7 +230,7 @@ function addToCalendar() {
 function resetForm() {
   result.value = null;
   slots.value = [];
-  for (const key of ["guests", "date", "time", "name", "email", "phone", "message"]) {
+  for (const key of ["location", "guests", "date", "time", "name", "email", "phone", "message"]) {
     form[key] = "";
   }
   form.wishes = [];
@@ -250,7 +255,7 @@ const confirmedByRestaurant = computed(() => result.value?.status === "bestaetig
       <div class="section-heading section-heading-light">
         <p class="eyebrow">Reservierung</p>
         <h2>Deinen Tisch buchen</h2>
-        <p>In drei kurzen Schritten zum Tisch. Du bekommst sofort eine Bestätigung per E-Mail.</p>
+        <p>Standort wählen, Termin aussuchen, Kontaktdaten angeben. Du bekommst sofort eine Bestätigung per E-Mail.</p>
       </div>
 
       <ol class="booking-steps" aria-label="Fortschritt">
@@ -270,9 +275,19 @@ const confirmedByRestaurant = computed(() => result.value?.status === "bestaetig
 
         <!-- Schritt 1: Termin -->
         <div v-if="step === 1">
-          <h3 ref="headingEl" tabindex="-1">Wann möchtest du kommen?</h3>
+          <h3 ref="headingEl" tabindex="-1">Wo und wann möchtest du essen?</h3>
 
           <div class="form-grid">
+            <div class="form-group form-group-full">
+              <label for="location">Standort <span class="required" aria-hidden="true">*</span></label>
+              <select id="location" v-model="form.location" :aria-invalid="!!errors.location"
+                :aria-describedby="errors.location ? 'location-error' : undefined" aria-required="true">
+                <option value="" disabled>Bitte wählen</option>
+                <option v-for="loc in locations" :key="loc.slug" :value="loc.slug">{{ loc.city }}, {{ loc.address }}</option>
+              </select>
+              <span v-if="errors.location" id="location-error" class="form-error" role="alert">{{ errors.location }}</span>
+            </div>
+
             <div class="form-group">
               <label for="guests">Personen <span class="required" aria-hidden="true">*</span></label>
               <select id="guests" v-model="form.guests" :aria-invalid="!!errors.guests"
@@ -326,7 +341,7 @@ const confirmedByRestaurant = computed(() => result.value?.status === "bestaetig
         <div v-else>
           <h3 ref="headingEl" tabindex="-1">Wie erreichen wir dich?</h3>
           <p class="booking-summary">
-            {{ form.guests }} am {{ formatDate(form.date) }} um {{ form.time }} Uhr
+            {{ locationLabel }}, {{ form.guests }} am {{ formatDate(form.date) }} um {{ form.time }} Uhr
           </p>
 
           <div class="form-grid">
@@ -395,7 +410,7 @@ const confirmedByRestaurant = computed(() => result.value?.status === "bestaetig
           {{ confirmedByRestaurant ? "Dein Tisch ist reserviert" : "Danke für deine Anfrage" }}
         </h3>
         <p class="booking-summary">
-          {{ form.guests }} am {{ formatDate(form.date) }} um {{ form.time }} Uhr
+          {{ locationLabel }}, {{ form.guests }} am {{ formatDate(form.date) }} um {{ form.time }} Uhr
         </p>
         <p v-if="confirmedByRestaurant">
           Wir haben dir eine Bestätigung an <strong>{{ form.email }}</strong> geschickt.
@@ -573,7 +588,6 @@ const confirmedByRestaurant = computed(() => result.value?.status === "bestaetig
   width: 100%;
   height: 100%;
   margin: 0;
-  cursor: pointer;
 }
 
 .time-chip span {

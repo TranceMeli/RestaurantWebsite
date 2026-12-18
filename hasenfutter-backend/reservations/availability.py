@@ -25,15 +25,15 @@ def party_size(guests: str) -> int:
     return int(digits or 1)
 
 
-def seats_taken(day, time: str) -> int:
-    reservations = Reservation.objects.filter(date=day, time=time).exclude(
+def seats_taken(day, time: str, location: str = "stuttgart") -> int:
+    reservations = Reservation.objects.filter(date=day, time=time, location=location).exclude(
         status=Reservation.Status.CANCELLED
     )
     return sum(r.party_size for r in reservations)
 
 
-def seats_free(day, time: str) -> int:
-    return max(SLOT_CAPACITY - seats_taken(day, time), 0)
+def seats_free(day, time: str, location: str = "stuttgart") -> int:
+    return max(SLOT_CAPACITY - seats_taken(day, time, location), 0)
 
 
 def is_in_past(day, time: str) -> bool:
@@ -43,11 +43,11 @@ def is_in_past(day, time: str) -> bool:
     return slot <= now
 
 
-def slots_for(day, guests: str):
+def slots_for(day, guests: str, location: str = "stuttgart"):
     needed = party_size(guests)
     result = []
     for time in TIME_CHOICES:
-        free = seats_free(day, time)
+        free = seats_free(day, time, location)
         result.append(
             {
                 "time": time,

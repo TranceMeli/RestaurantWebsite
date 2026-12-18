@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { locations } from "../restaurant.js";
 
 // Leaflets Standard-Icon-Pfade brechen unter Vite standardmäßig,
 // deshalb hier explizit setzen.
@@ -15,25 +16,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
-// Platzhalter-Standorte: eine Filiale pro deutscher Landeshauptstadt.
-const locations = [
-  { city: "Stuttgart", state: "Baden-Württemberg", lat: 48.7758, lng: 9.1829, address: "Musterstraße 1, 70173 Stuttgart" },
-  { city: "München", state: "Bayern", lat: 48.1351, lng: 11.582, address: "Musterstraße 2, 80331 München" },
-  { city: "Berlin", state: "Berlin", lat: 52.52, lng: 13.405, address: "Musterstraße 3, 10117 Berlin" },
-  { city: "Potsdam", state: "Brandenburg", lat: 52.3906, lng: 13.0645, address: "Musterstraße 4, 14467 Potsdam" },
-  { city: "Bremen", state: "Bremen", lat: 53.0793, lng: 8.8017, address: "Musterstraße 5, 28195 Bremen" },
-  { city: "Hamburg", state: "Hamburg", lat: 53.5511, lng: 9.9937, address: "Musterstraße 6, 20095 Hamburg" },
-  { city: "Wiesbaden", state: "Hessen", lat: 50.0782, lng: 8.2398, address: "Musterstraße 7, 65183 Wiesbaden" },
-  { city: "Schwerin", state: "Mecklenburg-Vorpommern", lat: 53.6355, lng: 11.4012, address: "Musterstraße 8, 19053 Schwerin" },
-  { city: "Hannover", state: "Niedersachsen", lat: 52.3759, lng: 9.732, address: "Musterstraße 9, 30159 Hannover" },
-  { city: "Düsseldorf", state: "Nordrhein-Westfalen", lat: 51.2277, lng: 6.7735, address: "Musterstraße 10, 40213 Düsseldorf" },
-  { city: "Mainz", state: "Rheinland-Pfalz", lat: 49.9929, lng: 8.2473, address: "Musterstraße 11, 55116 Mainz" },
-  { city: "Saarbrücken", state: "Saarland", lat: 49.2401, lng: 6.9969, address: "Musterstraße 12, 66111 Saarbrücken" },
-  { city: "Dresden", state: "Sachsen", lat: 51.0504, lng: 13.7373, address: "Musterstraße 13, 01067 Dresden" },
-  { city: "Magdeburg", state: "Sachsen-Anhalt", lat: 52.1205, lng: 11.6276, address: "Musterstraße 14, 39104 Magdeburg" },
-  { city: "Kiel", state: "Schleswig-Holstein", lat: 54.3233, lng: 10.1228, address: "Musterstraße 15, 24103 Kiel" },
-  { city: "Erfurt", state: "Thüringen", lat: 50.9848, lng: 11.0299, address: "Musterstraße 16, 99084 Erfurt" },
-];
 
 const mapEl = ref(null);
 const activeCity = ref(null);

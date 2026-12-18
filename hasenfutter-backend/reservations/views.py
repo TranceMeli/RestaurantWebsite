@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from .availability import GUEST_CHOICES, slots_for
 from .emails import send_confirmation
+from .locations import DEFAULT_LOCATION, LOCATION_CHOICES
 from .models import Reservation
 from .serializers import ReservationSerializer
 
@@ -36,7 +37,17 @@ class AvailabilityView(APIView):
         guests = request.query_params.get("guests", "2 Personen")
         if guests not in GUEST_CHOICES:
             raise serializers.ValidationError({"guests": "Ungültige Personenzahl."})
-        return Response({"date": day.isoformat(), "guests": guests, "slots": slots_for(day, guests)})
+        location = request.query_params.get("location", DEFAULT_LOCATION)
+        if location not in LOCATION_CHOICES:
+            raise serializers.ValidationError({"location": "Unbekannter Standort."})
+        return Response(
+            {
+                "date": day.isoformat(),
+                "guests": guests,
+                "location": location,
+                "slots": slots_for(day, guests, location),
+            }
+        )
 
 
 class ReservationDetailView(generics.RetrieveAPIView):

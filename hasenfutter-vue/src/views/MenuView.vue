@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
+import CarrotPrice from "../components/CarrotPrice.vue";
 
 const activeCategory = ref("Alle");
 const activeTag = ref("");
@@ -207,7 +208,7 @@ function toggleTag(tag) {
               <span v-if="dish.tag" class="dish-tag">{{ dish.tag }}</span>
               <h2>{{ dish.name }}</h2>
             </div>
-            <span class="price">{{ dish.price }}</span>
+            <CarrotPrice :price="dish.price" />
           </div>
 
           <p class="description">{{ dish.description }}</p>
@@ -424,14 +425,6 @@ function toggleTag(tag) {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.price {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-forest);
-  font-size: 1.05rem;
-  font-weight: 800;
 }
 
 .description {

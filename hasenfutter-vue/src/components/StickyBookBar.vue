@@ -1,12 +1,19 @@
+<script setup>
+import { restaurant } from "../restaurant.js";
+</script>
+
 <template>
-  <div class="sticky-bar">
-    <router-link class="button button-primary" to="/#buchen">Tisch reservieren</router-link>
-    <a class="button button-secondary" href="tel:+491234567890">Anrufen</a>
-  </div>
+  <nav class="sticky-bar" aria-label="Schnellaktionen">
+    <router-link class="action action-main" to="/#buchen">
+      <i aria-hidden="true">&#128197;</i>Reservieren
+    </router-link>
+    <a class="action" :href="restaurant.phoneHref"><i aria-hidden="true">&#9742;</i>Anrufen</a>
+    <router-link class="action" to="/standorte"><i aria-hidden="true">&#128205;</i>Anfahrt</router-link>
+  </nav>
 </template>
 
 <style scoped>
-/* Nur auf kleinen Bildschirmen: die wichtigste Aktion bleibt in Daumennähe. */
+/* Nur auf kleinen Bildschirmen: drei feste Aktionen in Daumennähe. */
 .sticky-bar {
   display: none;
 }
@@ -18,23 +25,32 @@
     right: 0;
     bottom: 0;
     z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--color-forest);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .action {
     display: flex;
-    gap: 0.6rem;
-    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
-    background: var(--color-white);
-    border-top: 1px solid var(--color-border);
-    box-shadow: 0 -4px 14px hsl(0 0% 0% / 0.12);
-  }
-
-  .sticky-bar .button {
-    flex: 1;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    text-align: center;
-    padding-inline: 0.6rem;
+    gap: 0.1rem;
+    min-height: 56px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 700;
   }
 
-  .sticky-bar .button:first-child {
-    flex: 1.4;
+  .action i {
+    font-style: normal;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .action-main {
+    background: var(--color-forest-dark);
   }
 }
 </style>

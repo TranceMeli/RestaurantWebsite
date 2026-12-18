@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.mail import send_mail
 
+from .locations import address_of
 from .models import Reservation
 
 
@@ -10,7 +11,7 @@ def _details(reservation: Reservation) -> str:
         f"Datum: {date}\n"
         f"Uhrzeit: {reservation.time} Uhr\n"
         f"Personen: {reservation.guests}\n"
-        f"Adresse: {settings.RESTAURANT_ADDRESS}"
+        f"Standort: {address_of(reservation.location)}"
     )
 
 

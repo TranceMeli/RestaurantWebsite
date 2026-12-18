@@ -9,6 +9,7 @@ class Reservation(models.Model):
         REQUESTED = "angefragt", "Angefragt (manuelle Prüfung)"
         CANCELLED = "storniert", "Storniert"
 
+    location = models.CharField(max_length=30, default="stuttgart")
     name = models.CharField(max_length=100)
     email = models.EmailField()
     phone = models.CharField(max_length=30, blank=True)

@@ -1,81 +1,105 @@
 <script setup>
+import { featuredLocations, restaurant } from "../restaurant.js";
+
+import logo from "../assets/logo-ohne-slogan.svg";
+
 const year = new Date().getFullYear();
 </script>
 
 <template>
   <footer class="site-footer">
-    <div class="container footer-content">
+    <div class="container footer-grid">
       <div>
-        <span class="brand-name">Hasenfutter</span>
-        <p>Freude am Mümmeln.</p>
+        <router-link class="logo-tile" to="/" aria-label="Hasenfutter Startseite">
+          <img :src="logo" alt="Hasenfutter" />
+        </router-link>
+        <p>Vegane Hausmannskost.<br />Freude am Mümmeln.</p>
       </div>
 
-      <nav class="footer-links" aria-label="Footer-Navigation">
-        <router-link to="/">Startseite</router-link>
-        <router-link to="/speisekarte">Speisekarte</router-link>
-        <router-link to="/standorte">Standorte</router-link>
-        <router-link to="/#buchen">Buchen</router-link>
-        <router-link to="/#kontakt">Kontakt</router-link>
+      <nav aria-label="Standorte">
+        <h2>Standorte</h2>
+        <router-link v-for="loc in featuredLocations" :key="loc.slug" to="/standorte">{{ loc.city }}</router-link>
+        <router-link to="/standorte">Alle 16 Standorte</router-link>
+      </nav>
+
+      <div>
+        <h2>Öffnungszeiten</h2>
+        <p>Di bis So, {{ restaurant.openFrom }} bis {{ restaurant.openTo }} Uhr</p>
+        <p>Montag Ruhetag</p>
+      </div>
+
+      <nav aria-label="Rechtliches und Social Media">
+        <h2>Mehr</h2>
+        <router-link to="/impressum">Impressum</router-link>
+        <router-link to="/datenschutz">Datenschutz</router-link>
+        <a href="https://www.instagram.com/" rel="noopener noreferrer" target="_blank">Instagram</a>
+        <a href="https://www.facebook.com/" rel="noopener noreferrer" target="_blank">Facebook</a>
       </nav>
     </div>
 
     <div class="container footer-legal">
       <p>&copy; {{ year }} Hasenfutter. Fiktives Restaurant, Portfolio-Projekt.</p>
-      <nav class="footer-links" aria-label="Rechtliches">
-        <router-link to="/impressum">Impressum</router-link>
-        <router-link to="/datenschutz">Datenschutz</router-link>
-      </nav>
     </div>
   </footer>
 </template>
 
 <style scoped>
 .site-footer {
-  padding: 2.5rem 0;
+  padding: 2.5rem 0 1.5rem;
   background: var(--color-forest-dark);
   color: hsl(0 0% 100% / 0.88);
 }
 
-.footer-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
   gap: 2rem;
-  flex-wrap: wrap;
 }
 
-.brand-name {
-  color: var(--color-honey);
-  font-family: var(--font-heading);
-  font-size: 1.4rem;
-  font-weight: 700;
+/* Cremefarbene Kachel, damit Grün und Möhrengelb des Logos leuchten. */
+.logo-tile {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
 }
 
-.footer-content p {
+.logo-tile img {
+  display: block;
+  width: 190px;
+  height: auto;
+}
+
+.footer-grid h2 {
+  margin: 0 0 0.6rem;
+  color: white;
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.footer-grid p {
   margin: 0.2rem 0 0;
-  color: hsl(0 0% 100% / 0.65);
+  color: hsl(0 0% 100% / 0.75);
 }
 
-.footer-links {
+.footer-grid nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.2rem;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-.footer-links a {
-  color: hsl(0 0% 100% / 0.78);
+.footer-grid nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: hsl(0 0% 100% / 0.82);
 }
 
-.footer-links a:hover {
+.footer-grid nav a:hover {
   color: var(--color-honey);
 }
 
 .footer-legal {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
   margin-top: 1.75rem;
   padding-top: 1.25rem;
   border-top: 1px solid hsl(0 0% 100% / 0.15);
@@ -87,10 +111,15 @@ const year = new Date().getFullYear();
   color: hsl(0 0% 100% / 0.65);
 }
 
-@media (max-width: 720px) {
-  .footer-content {
-    flex-direction: column;
-    align-items: flex-start;
+@media (max-width: 900px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

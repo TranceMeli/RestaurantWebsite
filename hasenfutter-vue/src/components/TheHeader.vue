@@ -1,6 +1,5 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import logo from "../assets/logo-ohne-slogan.svg";
 
 const isOpen = ref(false);
 
@@ -41,13 +40,7 @@ function closeMenu() {
   <div class="header-slot" :style="{ height: headerHeight ? headerHeight + 'px' : undefined }">
   <header ref="headerEl" class="site-header">
     <nav class="navbar container" aria-label="Hauptnavigation">
-      <router-link class="brand" to="/" aria-label="Hasenfutter Startseite" @click="closeMenu">
-        <img :src="logo" alt="Hasenfutter" class="brand-logo" />
-      </router-link>
-
-      <p class="brand-slogan">„Freude am Mümmeln“</p>
-
-      <router-link class="header-cta" to="/#buchen" @click="closeMenu">Reservieren</router-link>
+      <router-link class="brand" to="/" @click="closeMenu">Hasenfutter</router-link>
 
       <button
         class="nav-toggle"
@@ -63,13 +56,13 @@ function closeMenu() {
       </button>
 
       <ul id="hauptmenue" class="nav-links" :class="{ 'is-open': isOpen }">
-        <li><router-link to="/#willkommen" @click="closeMenu">Willkommen</router-link></li>
-        <li><router-link to="/#restaurant" @click="closeMenu">Über uns</router-link></li>
         <li><router-link to="/speisekarte" @click="closeMenu">Speisekarte</router-link></li>
         <li><router-link to="/standorte" @click="closeMenu">Standorte</router-link></li>
-        <li><router-link class="nav-button" to="/#buchen" @click="closeMenu">Buchen</router-link></li>
+        <li><router-link to="/#restaurant" @click="closeMenu">Über uns</router-link></li>
         <li><router-link to="/#kontakt" @click="closeMenu">Kontakt</router-link></li>
       </ul>
+
+      <router-link class="header-cta" to="/#buchen" @click="closeMenu">Reservieren</router-link>
     </nav>
   </header>
   </div>
@@ -82,62 +75,31 @@ function closeMenu() {
   left: 0;
   right: 0;
   z-index: 1000;
-  background: hsl(0 0% 100% / 0.94);
+  background: var(--color-cream);
   border-bottom: 1px solid var(--color-border);
-  backdrop-filter: blur(10px);
 }
 
 .navbar {
-  min-height: 92px;
+  min-height: 72px;
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-start;
   gap: 1rem 2rem;
   padding-block: 0.5rem;
 }
 
-.header-cta {
-  display: none;
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  background: var(--color-honey);
-  color: var(--color-forest-dark);
-  font-size: 0.9rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .brand {
-  display: inline-flex;
-  align-items: center;
   flex-shrink: 0;
-}
-
-.brand-slogan {
-  margin: 0;
-  padding-left: 1rem;
-  border-left: 2px solid var(--color-honey);
-  font-family: "Playfair Display", var(--font-heading);
-  font-size: 1.1rem;
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
-  color: var(--color-honey-text);
-  white-space: nowrap;
-}
-
-.brand-logo {
-  height: 76px;
-  width: auto;
+  color: var(--color-forest);
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .nav-links {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.75rem clamp(0.6rem, 1.4vw, 1.4rem);
+  gap: 0.75rem clamp(1rem, 2.2vw, 2.2rem);
   list-style: none;
   margin: 0 0 0 auto;
   padding: 0;
@@ -145,25 +107,34 @@ function closeMenu() {
 
 .nav-links a {
   display: inline-block;
+  padding-block: 0.5rem;
   white-space: nowrap;
   color: var(--color-ink);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   transition: color var(--transition);
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.router-link-exact-active {
   color: var(--color-forest);
 }
 
-.nav-links .nav-button {
-  padding: 0.7rem 1.15rem;
-  border-radius: 999px;
+/* Immer sichtbar, überall derselbe Zweck. */
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border-radius: var(--radius-sm);
   background: var(--color-forest);
   color: white;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background var(--transition);
 }
 
-.nav-links .nav-button:hover {
+.header-cta:hover {
   background: var(--color-forest-dark);
   color: white;
 }
@@ -186,49 +157,24 @@ function closeMenu() {
   background: var(--color-ink);
 }
 
-/* Etwas schmaler: Der Slogan rutscht unter das Logo, die Navigation bleibt
-   in einer Zeile. */
-@media (min-width: 961px) and (max-width: 1199px) {
+@media (max-width: 860px) {
   .navbar {
-    flex-wrap: wrap;
+    min-height: 64px;
+    gap: 0.6rem;
   }
 
-  .brand-slogan {
-    order: 5;
-    flex-basis: 100%;
-    margin-top: -0.5rem;
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-
-/* Tablet und Handy: Hamburger-Menü, Reservieren-Button immer sichtbar. */
-@media (max-width: 960px) {
-  .navbar {
-    min-height: 76px;
-    flex-wrap: wrap;
-  }
-
-  .brand-logo {
-    height: 52px;
-  }
-
-  .brand-slogan {
-    order: 5;
-    flex-basis: 100%;
-    margin-top: -0.5rem;
-    padding-left: 0;
-    border-left: 0;
-    font-size: 0.95rem;
+  .brand {
+    font-size: 1.45rem;
+    margin-right: auto;
   }
 
   .header-cta {
-    display: inline-block;
-    margin-left: auto;
+    order: 2;
   }
 
   .nav-toggle {
     display: block;
+    order: 3;
   }
 
   .nav-links {
@@ -238,8 +184,8 @@ function closeMenu() {
     display: none;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.5rem;
-    padding: 1rem;
+    gap: 0.25rem;
+    padding: 0.75rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-white);
@@ -252,22 +198,7 @@ function closeMenu() {
 
   .nav-links a {
     display: block;
-    padding: 0.7rem;
-  }
-
-  .nav-links .nav-button {
-    text-align: center;
-  }
-}
-
-@media (max-width: 720px) {
-  .brand-logo {
-    height: 38px;
-  }
-
-  .brand-slogan {
-    margin-top: -0.4rem;
-    font-size: 0.85rem;
+    padding: 0.8rem;
   }
 }
 </style>

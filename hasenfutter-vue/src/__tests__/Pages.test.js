@@ -25,7 +25,7 @@ describe("TheFooter", () => {
     const targets = wrapper.findAllComponents(RouterLinkStub).map((l) => l.props("to"));
 
     expect(targets).toEqual(
-      expect.arrayContaining(["/", "/speisekarte", "/standorte", "/#buchen", "/#kontakt"]),
+      expect.arrayContaining(["/standorte", "/impressum", "/datenschutz"]),
     );
     // Reine Anker wie "#buchen" würden auf Unterseiten ins Leere führen.
     expect(targets.some((t) => t.startsWith("#"))).toBe(false);
@@ -42,7 +42,7 @@ describe("TheFooter", () => {
   it("hat beschriftete Navigationen", () => {
     const wrapper = mount(TheFooter, { global: { stubs } });
     const labels = wrapper.findAll("nav").map((n) => n.attributes("aria-label"));
-    expect(labels).toEqual(["Footer-Navigation", "Rechtliches"]);
+    expect(labels).toEqual(["Standorte", "Rechtliches und Social Media"]);
   });
 });
 
@@ -86,7 +86,7 @@ describe("MenuView", () => {
 
     expect(cards.length).toBeGreaterThan(10);
     for (const card of cards) {
-      expect(card.find(".price").text()).toMatch(/\d+,\d{2}\s*€/);
+      expect(card.find(".amount").text()).toMatch(/\d+,\d{2}\s*€/);
       expect(card.find("h2").text()).not.toBe("");
     }
   });
@@ -239,48 +239,55 @@ describe("Router", () => {
 import { mount as mountFresh } from "@vue/test-utils";
 import HeroSection from "../components/HeroSection.vue";
 import StickyBookBar from "../components/StickyBookBar.vue";
-import KitchenSection from "../components/KitchenSection.vue";
+import LocationCards from "../components/LocationCards.vue";
+import TheFooter from "../components/TheFooter.vue";
 import { bookingDraft } from "../bookingDraft.js";
 
-const routerStub = { "router-link": { template: "<a><slot /></a>" } };
+const routerStub = { "router-link": { props: ["to"], template: "<a :href='to'><slot /></a>" } };
 
-describe("Schnellreservierung, Sticky-Leiste und Küche", () => {
-  it("Hero hat beschriftete Felder für Personen, Datum und Uhrzeit", () => {
-    const wrapper = mountFresh(HeroSection, { global: { stubs: routerStub, mocks: { $router: {} } } });
-    for (const id of ["quick-guests", "quick-date", "quick-time"]) {
-      expect(wrapper.find(`#${id}`).exists()).toBe(true);
-      expect(wrapper.find(`label[for="${id}"]`).exists()).toBe(true);
-    }
-    expect(bookingDraft.guests).toBe("2 Personen");
+describe("Startseite nach der Layout-Anleitung", () => {
+  it("Hero hat zwei klare Buttons", () => {
+    const wrapper = mountFresh(HeroSection, { global: { stubs: routerStub } });
+    const buttons = wrapper.findAll(".hero-actions a").map((a) => a.text());
+    expect(buttons).toEqual(["Tisch reservieren", "Speisekarte ansehen"]);
+    expect(wrapper.find("h1").exists()).toBe(true);
   });
 
-  it("Sticky-Leiste bietet Reservieren und Anrufen", () => {
+  it("Sticky-Leiste bietet Reservieren, Anrufen und Anfahrt", () => {
     const wrapper = mountFresh(StickyBookBar, { global: { stubs: routerStub } });
-    expect(wrapper.text()).toContain("Tisch reservieren");
+    const text = wrapper.text();
+    expect(text).toContain("Reservieren");
+    expect(text).toContain("Anrufen");
+    expect(text).toContain("Anfahrt");
     expect(wrapper.find('a[href^="tel:"]').exists()).toBe(true);
   });
 
-  it("Küchenabschnitt zeigt Lieferanten und Auszeichnungen", () => {
-    const wrapper = mountFresh(KitchenSection, { global: { stubs: routerStub } });
-    expect(wrapper.findAll(".partners li")).toHaveLength(3);
-    expect(wrapper.find(".awards").exists()).toBe(true);
+  it("Standortkarten zeigen drei Orte und übergeben den Standort an die Buchung", async () => {
+    const wrapper = mountFresh(LocationCards, { global: { plugins: [router] } });
+    expect(wrapper.findAll(".card")).toHaveLength(3);
+    expect(wrapper.find('a[href^="tel:"]').exists()).toBe(true);
+    const buttons = wrapper.findAll(".card button");
+    expect(buttons[0].text()).toBe("Hier reservieren");
+    await buttons[1].trigger("click");
+    expect(bookingDraft.location).toBe("muenchen");
+  });
+
+  it("Footer enthält Standorte, Zeiten, Impressum und Datenschutz", () => {
+    const wrapper = mountFresh(TheFooter, { global: { stubs: routerStub } });
+    const text = wrapper.text();
+    for (const word of ["Standorte", "Öffnungszeiten", "Impressum", "Datenschutz", "Instagram"]) {
+      expect(text).toContain(word);
+    }
   });
 });
 
-import InfoStrip from "../components/InfoStrip.vue";
 import CancelView from "../views/CancelView.vue";
 import { todayHours } from "../restaurant.js";
 
-describe("Info-Streifen und Stornierung", () => {
-  it("zeigt Montag als Ruhetag und sonst die Öffnungszeiten", () => {
+describe("Öffnungszeiten und Stornierung", () => {
+  it("zeigt Montag als Ruhetag und sonst die Öffnungszeit", () => {
     expect(todayHours(new Date(2026, 11, 7)).open).toBe(false); // Montag
-    expect(todayHours(new Date(2026, 11, 8)).text).toContain("17:00 bis 23:00");
-  });
-
-  it("Info-Streifen zeigt Adresse und klickbare Telefonnummer", () => {
-    const wrapper = mountFresh(InfoStrip);
-    expect(wrapper.text()).toContain("Musterstraße 123");
-    expect(wrapper.find('a[href^="tel:"]').exists()).toBe(true);
+    expect(todayHours(new Date(2026, 11, 8)).text).toContain("bis 23:00");
   });
 
   it("Stornierungsseite lädt die Reservierung und storniert nach Bestätigung", async () => {

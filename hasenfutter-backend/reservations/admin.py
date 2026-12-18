@@ -6,8 +6,8 @@ from .models import Reservation
 
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):
-    list_display = ["name", "date", "time", "guests", "status", "phone", "email", "created_at"]
-    list_filter = ["status", "date"]
+    list_display = ["name", "location", "date", "time", "guests", "status", "phone", "email", "created_at"]
+    list_filter = ["status", "location", "date"]
     search_fields = ["name", "email", "phone"]
     readonly_fields = ["token", "created_at"]
     actions = ["confirm_requests"]

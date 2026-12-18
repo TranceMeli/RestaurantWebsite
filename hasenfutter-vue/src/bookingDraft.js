@@ -6,6 +6,7 @@ export const timeOptions = ["17:30", "18:00", "18:30", "19:00", "19:30", "20:00"
 export const guestOptions = ["1 Person", "2 Personen", "3 Personen", "4 Personen", "5 Personen", "6+ Personen"];
 
 export const bookingDraft = reactive({
+  location: "",
   guests: "2 Personen",
   date: "",
   time: "19:00",

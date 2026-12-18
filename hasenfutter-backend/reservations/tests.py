@@ -95,6 +95,26 @@ class ReservationApiTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("time", response.data)
 
+    def test_capacity_is_per_location(self):
+        for _ in range(SLOT_CAPACITY // 4):
+            Reservation.objects.create(
+                name="Gast", email="a@b.de", phone="0721 111111", date=tomorrow(),
+                time="19:00", guests="4 Personen", location="stuttgart",
+            )
+        self.payload["location"] = "stuttgart"
+        self.assertEqual(self.client.post(self.url, self.payload, format="json").status_code, 400)
+        self.payload["location"] = "berlin"
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["location"], "berlin")
+        self.assertIn("Berlin", mail.outbox[0].body)
+
+    def test_rejects_unknown_location(self):
+        self.payload["location"] = "atlantis"
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("location", response.data)
+
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_HOST="127.0.0.1", EMAIL_PORT=1)
     def test_mail_failure_does_not_block_reservation(self):
         with self.assertLogs("reservations.views", level="ERROR"):

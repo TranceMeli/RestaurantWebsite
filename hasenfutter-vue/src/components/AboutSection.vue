@@ -1,4 +1,5 @@
 <script setup>
+import logo from "../assets/logo-ohne-slogan.svg";
 import restaurantInterior from "../assets/images/restaurant-interior.webp";
 import kuecheImage from "../assets/images/feature-kueche.webp";
 import ambienteImage from "../assets/images/feature-ambiente.webp";
@@ -26,6 +27,7 @@ const features = [
 <template>
   <section id="restaurant" class="section section-light">
     <div class="container">
+      <div class="about-intro">
       <div class="section-heading">
         <p class="eyebrow">Unser Restaurant</p>
         <h2>Mit Liebe gemacht</h2>
@@ -34,6 +36,12 @@ const features = [
           nach Zuhause schmecken, Zutaten aus der Nachbarschaft und ein Tisch,
           an dem sich jeder willkommen fühlt.
         </p>
+      </div>
+
+      <figure class="sign">
+        <img :src="logo" alt="Hasenfutter" />
+        <figcaption>„Freude am Mümmeln“</figcaption>
+      </figure>
       </div>
 
       <div class="about-grid">
@@ -73,6 +81,75 @@ const features = [
 </template>
 
 <style scoped>
+.about-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: 2rem 3rem;
+  margin-bottom: 3.5rem;
+}
+
+.about-intro .section-heading {
+  margin-bottom: 0;
+}
+
+/* Hausschild mit Logo und Slogan, zwei Nägel oben. */
+.sign {
+  position: relative;
+  margin: 0;
+  padding: 1.5rem 1.5rem 1.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  top: 0.7rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--color-honey-text);
+  border-radius: 50%;
+  background: var(--color-honey);
+}
+
+.sign::before {
+  left: 1.2rem;
+}
+
+.sign::after {
+  right: 1.2rem;
+}
+
+.sign img {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.sign figcaption {
+  margin-top: 0.3rem;
+  color: var(--color-honey-text);
+  font-family: "Playfair Display", var(--font-heading);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .about-intro {
+    grid-template-columns: 1fr;
+  }
+
+  .about-intro .section-heading {
+    margin-bottom: 0;
+  }
+}
+
 .about-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
